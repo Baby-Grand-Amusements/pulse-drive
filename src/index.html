@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#080520">
+<title>Pulse Drive — Arcade Shooter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23061030' d='M0 0h32v32H0z'/%3E%3Cpath fill='%2352fffd' d='M16 1L30 28L16 21L2 28z'/%3E%3Cpath fill='%23ff3191' d='M12 25L16 32L20 25z'/%3E%3C/svg%3E">
+<style>__CSS__</style>
+</head>
+<body data-mode="title">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+ <defs>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="m3 5 7 7-7 7m9-14 7 7-7 7" stroke-width="3"/></symbol>
+  <symbol id="i-arc" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7Z"/></symbol>
+  <symbol id="i-guard" viewBox="0 0 24 24"><path d="m12 2 9 4-1 9-8 7-8-7-1-9Z M12 6v11M8 9l4-2 4 2"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6l-6 6"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4v6H4m10-6v6h6M4 14h6v6m10-6h-6v6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.5 4L20 12 6.5 20z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7 6h10c3 0 4 3 5 10 .5 3-2 4-4 2l-2-2H8l-2 2c-2 2-4.5 1-4-2C3 9 4 6 7 6ZM6 11h4M8 9v4m7-1h.1M18 10h.1"/></symbol>
+  <symbol id="i-load" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h3l3-7 4 14 4-12 2 5h4"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h18M3 11h10M3 17h7M17 10v10l6-5z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 3h12v4q0 8-6 8t-6-8zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-4 1h8"/></symbol>
+ </defs>
+</svg>
+<main id="game">
+ <canvas id="space" aria-label="Pulse Drive arcade arena"></canvas>
+ <div id="scan"></div>
+ <div class="vizOnly" id="vizShade" aria-hidden="true"></div>
+ <div class="vizOnly corner top" id="roadHint" hidden><i></i><span>Hold to boost</span><i></i></div>
+ <div id="record" class="corner top left titleOnly">
+   <svg><use href="#i-cup"/></svg><div><div class="tag">High score</div><div class="digits" id="best">000000</div></div>
+ </div>
+ <div id="tools" class="top right corner">
+   <button id="mute" class="square" aria-label="Mute sound" title="Mute sound (M)"><svg><use href="#i-audio"/></svg></button>
+   <button id="full" class="square" aria-label="Enter fullscreen" title="Fullscreen (F)"><svg><use href="#i-full"/></svg></button>
+   <button id="pause" class="square playOnly" aria-label="Pause" title="Pause (Esc)"><svg><use href="#i-pause"/></svg></button>
+ </div>
+ <div class="titleOnly" id="title">
+   <h1 aria-label="Pulse Drive">__LOGO__</h1>
+   <div class="choices">
+     <div class="launch">
+       <button class="primary" title="Start game (Enter)" id="start"><span><svg><use href="#i-play"/></svg>Start game</span></button>
+       <div id="loadout">
+       <button id="chooseShip" class="selection" title="Hangar (H)" aria-haspopup="dialog"><span>Ship</span><b id="hull">Vector</b><svg><use href="#i-next"/></svg></button>
+       <button id="looks" class="selection" title="Game maps (B)" aria-haspopup="dialog"><span>Map</span><b id="currentMap">Classic</b><svg><use href="#i-next"/></svg></button>
+       </div>
+     </div>
+     <div class="launch">
+       <button id="viz" title="Visualizer (V)" class="primary"><span><svg><use href="#i-wave"/></svg>Visualizer</span></button>
+       <button id="effects" class="selection" aria-haspopup="dialog" title="Visualizer effects"><span>Effect</span><b id="currentEffect">Fireworks</b><svg><use href="#i-next"/></svg></button>
+     </div>
+   </div>
+ </div>
+ <div id="hud" class="playOnly">
+  <div class="corner top left" id="scorebox"><div class="tag">Score <span id="combo"></span></div><div class="digits" id="score"></div><div id="ships"></div></div>
+  <div class="top" id="stage"><div class="tag" id="wave"></div><div id="boss"><div></div></div></div>
+  <div id="actions">
+  <button id="skill"><span><svg><use id="skillIcon" href="#i-dash"/></svg><b id="skillName">Dash</b><kbd id="skillKey">Shift</kbd></span><i></i></button>
+  <button id="pulse" title="Pulse blast (Space or right-click)"><span><svg><use href="#i-wave"/></svg>Pulse <kbd>Space</kbd></span><i></i></button>
+  </div>
+  <div id="heatHud" class="corner left bottom">
+   <div id="chainReadout"><span id="chainValue">Streak 0</span><span id="nextLevel"></span></div>
+   <div id="heatMeter"><div></div><i></i><i></i></div>
+   <div id="now"><svg aria-hidden="true"><use href="#i-wave"/></svg><span id="runningSong">Night Circuit</span></div>
+  </div>
+  <div id="power"></div>
+ </div>
+ <div id="music" class="corner left bottom player">
+   <button id="listen" aria-label="Play music" title="Play music"><svg><use href="#i-play"/></svg></button>
+   <button id="info" aria-label="Select soundtrack"><strong id="track" aria-live="polite">Night Circuit</strong><div id="meta"><div id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="tempo">150 BPM</span></div></button>
+   <button class="flat" id="queue" title="Soundtrack (T)" aria-label="Choose music"><svg><use href="#i-list"/></svg><span id="mixLabel">Streak mix</span></button>
+   <button class="flat" id="load" aria-label="Load a local audio track" title="Play a local audio file"><svg><use href="#i-load"/></svg><span>Load track</span></button>
+   <button class="square" id="resetTrack" aria-label="Restore streak mix" title="Restore streak mix" hidden><svg><use href="#i-close"/></svg></button>
+   <input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" id="file" hidden>
+ </div>
+ <button class="corner right bottom titleOnly flat" id="help"><svg><use href="#i-pad"/></svg>How to play</button>
+ <button id="back" class="flat corner left top vizOnly"><svg class="flip"><use href="#i-next"/></svg>Back</button>
+ <div id="presets" class="corner right bottom vizOnly"><button class="square" id="prev" aria-label="Previous visualizer"><svg class="flip"><use href="#i-next"/></svg></button><button id="preset" aria-label="Choose a visual" title="Choose a visual (B)"></button><button class="square" id="next" aria-label="Next visualizer"><svg><use href="#i-next"/></svg></button></div>
+ <div id="toast" role="status"></div>
+</main>
+<dialog id="panel" aria-labelledby="heading">
+ <button class="square" aria-label="Close" id="close"><svg><use href="#i-close"/></svg></button>
+ <div class="tag" id="kicker"></div>
+ <h2 id="heading"></h2>
+ <div id="guide">
+  <p>Chain kills for up to <b>10×</b> points. Streaks build the music and fireworks. Reach <b>32 kills</b> for extra shots on the beat.</p>
+  <p>Every <b>2 waves</b>, choose 1 of 3 upgrades. Level up a card or collect a matching pair to <b>evolve</b>. Boss waves have better legendary odds. Your build resets each run.</p>
+  <p id="guideSkill"></p>
+  <div class="bind desktop"><span>Move</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div>
+  <div class="bind desktop"><span>Aim manually</span><span>Hold click or <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
+  <div class="bind mobile"><span>Move</span><span>Drag on the left</span></div>
+  <div class="bind mobile"><span>Aim manually</span><span>Drag on the right</span></div>
+  <div class="bind"><span id="skillHelp">Ship ability</span><span class="desktop"><kbd>Shift</kbd></span><span class="mobile" id="skillTap"></span></div>
+  <div class="bind"><span>Pulse blast</span><span class="desktop"><kbd>Space</kbd></span><span class="mobile">Tap Pulse</span></div>
+  <div class="bind desktop"><span>Pause</span><span><kbd>Esc</kbd></span></div>
+  <p>Your ship auto-fires at the nearest target. Fire a <b>pulse on the beat</b> for a wider blast. <span class="desktop">Press <b>B</b> to choose a map or <b>[ ]</b> to switch mid-run.</span><span class="mobile">Use Pause to change maps.</span></p>
+ </div>
+ <div id="summary"><div class="digits" id="total"></div><div class="tag" id="stats"></div>
+  <details id="buildInfo"><summary id="buildName"></summary><div id="buildItems"></div></details>
+  <div id="nextUpgrade"></div>
+  <button class="recipeButton" title="View evolutions (E)" id="showRecipes">Evolutions</button></div>
+ <button class="primary" id="accept"><span id="acceptText">Resume</span></button>
+ <button class="flat" id="swapShip" hidden><svg><use href="#i-dash"/></svg>Change ship</button>
+ <button class="flat" id="changeLook"><svg><use href="#i-layers"/></svg>Game maps</button>
+ <button class="flat" id="changeSong"><svg><use href="#i-list"/></svg>Soundtrack</button>
+ <button class="flat" id="home">Main menu</button>
+</dialog>
+<dialog id="draftPanel" aria-labelledby="draftTitle" aria-describedby="draftTips">
+ <header>
+  <div class="draftEyebrow" id="draftWave"></div>
+  <h2 id="draftTitle" tabindex="-1" autofocus>Choose an upgrade</h2>
+  <button class="square" id="pauseDraft" aria-label="Pause and view build" title="Pause (Esc)"><svg><use href="#i-pause"/></svg></button>
+ </header>
+ <div id="choices"></div>
+ <footer id="draftFooter"><div id="draftTips"></div>
+ <button class="recipeButton" title="View evolutions (E)" id="draftRecipes"><svg><use href="#i-layers"/></svg>Evolutions</button></footer>
+</dialog>
+<dialog id="recipeBook" aria-labelledby="recipeHeading">
+  <header><div id="recipeProgress" class="draftEyebrow"></div>
+  <h2 id="recipeHeading">Evolutions</h2>
+  <button class="square" aria-label="Close evolutions" id="closeRecipes"><svg><use href="#i-close"/></svg></button></header>
+  <p>Pick both upgrades in one run. They keep their powers and unlock a bonus together.</p>
+  <div id="recipeList"></div>
+</dialog>
+<dialog id="hangar" aria-labelledby="hangarTitle">
+ <header><h2 id="hangarTitle">Hangar</h2><button class="square" id="exitHangar" aria-label="Close hangar"><svg><use href="#i-close"/></svg></button></header>
+ <div id="roster" role="group" aria-label="Select a ship"></div>
+ <footer><div><strong>Special move</strong><span class="desktop">Press Shift</span><span class="mobile">Tap the ability button</span></div><button id="equip">Equip Vector</button></footer>
+</dialog>
+<dialog id="jukebox" aria-labelledby="libraryTitle">
+ <button class="square" aria-label="Close soundtrack" id="closeMusic"><svg><use href="#i-close"/></svg></button>
+ <div class="tag">Pulse Drive</div>
+ <h2 id="libraryTitle">Soundtrack</h2>
+ <button class="songRow" id="adaptive" data-track="-1"><svg><use href="#i-wave"/></svg><span>Streak mix<small id="mixDetail"></small></span><i></i></button>
+ <div id="pace" role="group" aria-label="Minimum game track length">
+   <button data-bars="8">Quick</button><button data-bars="12">Steady</button><button data-bars="24">Long</button>
+ </div>
+ <div id="album"></div>
+ <button class="songRow" id="local"><svg><use href="#i-load"/></svg><span id="localSong">Load a local track</span><i></i></button>
+ <p>Choose one track to loop it. In Visualizer, Streak mix plays all four songs in full.</p>
+</dialog>
+<dialog id="studio" aria-labelledby="studioHeading">
+ <section id="monitor">
+  <canvas id="demo" aria-label="Live preview"></canvas>
+  <div id="viewbar">
+   <div id="viewModes"><button id="arenaView" aria-pressed="true">In game</button><button id="fullView" aria-pressed="false">Full effect</button></div>
+   <button id="ride" hidden><svg><use href="#i-play"/></svg>Free ride</button>
+   <button id="demoMute" class="square" aria-label="Toggle audio"><svg><use href="#i-audio"/></svg></button>
+  </div>
+  <div id="caption">
+   <button class="square" id="stepBack" aria-label="Previous background"><svg class="flip"><use href="#i-next"/></svg></button>
+   <div><strong id="lookName"></strong><span id="lookDesc"></span><span id="mixRule"></span></div>
+   <button class="square" id="stepNext" aria-label="Next background"><svg><use href="#i-next"/></svg></button>
+  </div>
+ </section>
+ <section id="director">
+  <header><h2 id="studioHeading">Game maps</h2><button id="studioCancel" class="square" aria-label="Cancel"><svg><use href="#i-close"/></svg></button></header>
+  <div id="tiles"></div>
+  <div id="controls">
+   <label for="intensity">Arena intensity <output id="value" for="intensity"></output></label>
+   <input id="intensity" type="range" min="0" max="100" step="1">
+   <div id="toggles"><label><input type="checkbox" id="mesh">Grid</label><label><input type="checkbox" id="flares">Streak effects</label></div>
+  </div>
+  <button id="applyLook">Use map</button>
+ </section>
+</dialog>
+<script>
+(() => {
+'use strict';
+__CODE__
+})();
+</script>
+<!-- Notices and licenses
+__LICENSES__
+-->
+</body>
+</html>
