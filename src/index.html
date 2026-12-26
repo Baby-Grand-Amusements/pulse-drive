@@ -39,6 +39,7 @@
    <svg><use href="#i-cup"/></svg><div><div class="tag">High score</div><div class="digits" id="best">000000</div></div>
  </div>
  <div id="tools" class="top right corner">
+   <button id="bosses" class="titleOnly" title="Boss practice (R)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l5 3 4-5 4 5 5-3-2 11-7 5-7-5zM7 11l3 2m7-2-3 2"/></svg>Bosses</button>
    <button id="mute" class="square" aria-label="Mute sound" title="Mute sound (M)"><svg><use href="#i-audio"/></svg></button>
    <button id="full" class="square" aria-label="Enter fullscreen" title="Fullscreen (F)"><svg><use href="#i-full"/></svg></button>
    <button id="pause" class="square playOnly" aria-label="Pause" title="Pause (Esc)"><svg><use href="#i-pause"/></svg></button>
@@ -61,7 +62,7 @@
  </div>
  <div id="hud" class="playOnly">
   <div class="corner top left" id="scorebox"><div class="tag">Score <span id="combo"></span></div><div class="digits" id="score"></div><div id="ships"></div></div>
-  <div class="top" id="stage"><div class="tag" id="wave"></div><div id="boss"><div></div></div></div>
+  <div class="top" id="stage"><div class="tag" id="wave"></div><div id="boss" hidden><div id="bossLife"><i></i></div><div id="bossBeat"><span></span><span></span><span></span><span></span><b></b></div></div></div>
   <div id="actions">
   <button id="skill"><span><svg><use id="skillIcon" href="#i-dash"/></svg><b id="skillName">Dash</b><kbd id="skillKey">Shift</kbd></span><i></i></button>
   <button id="pulse" title="Pulse blast (Space or right-click)"><span><svg><use href="#i-wave"/></svg>Pulse <kbd>Space</kbd></span><i></i></button>
@@ -92,7 +93,7 @@
  <h2 id="heading"></h2>
  <div id="guide">
   <p>Chain kills for up to <b>10×</b> points. Streaks build the music and fireworks. Reach <b>32 kills</b> for extra shots on the beat.</p>
-  <p>Every <b>2 waves</b>, choose 1 of 3 upgrades. Level up a card or collect a matching pair to <b>evolve</b>. Boss waves have better legendary odds. Your build resets each run.</p>
+  <p>A <b>boss</b> arrives every fourth wave. Dodge when the dashed lines appear. Every <b>2 waves</b>, choose 1 of 3 upgrades. Level up a card or collect a matching pair to <b>evolve</b>. Boss waves have better legendary odds. Your build resets each run.</p>
   <p id="guideSkill"></p>
   <div class="bind desktop"><span>Move</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div>
   <div class="bind desktop"><span>Aim manually</span><span>Hold click or <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
@@ -111,6 +112,7 @@
  <button class="flat" id="swapShip" hidden><svg><use href="#i-dash"/></svg>Change ship</button>
  <button class="flat" id="changeLook"><svg><use href="#i-layers"/></svg>Game maps</button>
  <button class="flat" id="changeSong"><svg><use href="#i-list"/></svg>Soundtrack</button>
+ <button class="flat" id="moreBosses" hidden>Choose boss</button>
  <button class="flat" id="home">Main menu</button>
 </dialog>
 <dialog id="draftPanel" aria-labelledby="draftTitle" aria-describedby="draftTips">
@@ -129,6 +131,11 @@
   <button class="square" aria-label="Close evolutions" id="closeRecipes"><svg><use href="#i-close"/></svg></button></header>
   <p>Pick both upgrades in one run. They keep their powers and unlock a bonus together.</p>
   <div id="recipeList"></div>
+</dialog>
+<dialog id="bossRoom" aria-labelledby="roomTitle">
+ <header><div class="draftEyebrow">Practice</div><h2 id="roomTitle">Choose a boss</h2><button class="square" id="exitBosses" aria-label="Close boss practice"><svg><use href="#i-close"/></svg></button></header>
+ <div id="bossList"></div>
+ <footer><span id="roomShip"></span><span>Practice keeps your high score unchanged.</span></footer>
 </dialog>
 <dialog id="hangar" aria-labelledby="hangarTitle">
  <header><h2 id="hangarTitle">Hangar</h2><button class="square" id="exitHangar" aria-label="Close hangar"><svg><use href="#i-close"/></svg></button></header>

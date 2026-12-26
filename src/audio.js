@@ -389,6 +389,22 @@ function sound(type, pan = 0) {
     n.start(start);
     n.stop(start + d + 0.01);
   }
+  if (type === 'bossLock') {
+    tone('triangle', 285, 930, 0.28, 0.12);
+    tone('noise', 260, 2100, 0.23, 0.1);
+  }
+  if (type === 'bossBeam') {
+    tone('sawtooth', 1220, 106, 0.32, 0.12);
+    tone('noise', 7100, 650, 0.35, 0.21);
+  }
+  if (type === 'bossDrop') {
+    tone('sine', 133, 35, 0.28, 0.27);
+    tone('noise', 2000, 190, 0.22, 0.17);
+  }
+  if (type === 'bossShift') {
+    tone('triangle', 69, 530, 0.48, 0.25);
+    tone('noise', 6900, 95, 0.48, 0.25);
+  }
   if (type === 'dash') {
     tone('noise', 5500, 320, 0.24, 0.27);
     tone('sine', 155, 920, 0.155, 0.21);

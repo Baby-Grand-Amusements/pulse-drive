@@ -18,7 +18,7 @@ function cleanInput() {
   leftStick = null;
   rightStick = null;
 }
-function freshGame() {
+function freshGame(practice = -1) {
   cleanInput();
   enemies = [];
   shots = [];
@@ -28,7 +28,8 @@ function freshGame() {
   ripples = [];
   popups = [];
   game = {
-    wave: 0,
+    practice,
+    wave: practice >= 0 ? 4 * practice + 3 : 0,
     build: {},
     evolved: {},
     dryBosses: 0,
@@ -97,11 +98,8 @@ function nextWave() {
   game.banner = 1.5;
   game.wait = 0;
   game.waveTime = 0;
-  if (boss) {
-    game.boss = spawn(4, w / 2, -60 * U);
-    game.boss.hp = game.boss.full = 74 + 13 * n;
-    game.boss.cd = 1.8;
-  } else squad(true);
+  if (boss) summonBoss(n);
+  else squad(true);
 }
 function spawn(kind, x, y, size = 1) {
   let speed = 1 + min(0.75, (game.wave - 1) * 0.055),
@@ -222,7 +220,9 @@ function kill(e) {
     }
   }
   if (boss) {
+    e.charge = null;
     celebrate(e.x, e.y, game.tier, true);
+    if (e.style) ripple(e.x, e.y, 280 * U, e.style.color, 0.72, 50);
     hostile.length = 0;
     for (let z of enemies) {
       if (!z.dead) {
@@ -413,7 +413,7 @@ function fireAt(e, a, speed) {
   const v = speed * U;
   hostile.push({ x: e.x, y: e.y, vx: cos(a) * v, vy: sin(a) * v, a, r: 5.5 * U });
 }
-function moveEnemies(dt, cross) {
+function moveEnemies(dt, cross, clockStep = dt) {
   const p = player;
   for (const e of enemies) {
     if (e.dead) continue;
@@ -425,15 +425,7 @@ function moveEnemies(dt, cross) {
       d = hypot(x, y) || 1,
       a = atan2(y, x);
     if (e.kind === 4) {
-      e.vx = (w * (0.5 + 0.33 * sin(game.waveTime * 0.83)) - e.x) * 1.8;
-      e.vy = (h * (0.26 + 0.115 * cos(game.waveTime * 1.3)) - e.y) * 1.65;
-      e.rot += dt * 0.49;
-      if (e.cd <= 0 && cross) {
-        const n = e.hp < e.full * 0.45 ? 15 : 11;
-        for (let i = 0; i < n; i++) fireAt(e, (i * TAU) / n + e.rot, 157);
-        for (let i = -1; i <= 1; i++) fireAt(e, a + i * 0.23, 265);
-        e.cd = 1.05;
-      }
+      bossStep(e, dt, cross, a, clockStep);
     } else if (e.kind === 0) {
       e.rot += dt * e.spin;
       if (e.life > 1) {
@@ -464,11 +456,12 @@ function moveEnemies(dt, cross) {
       e.vx = lerp(e.vx, cos(e.a) * e.v * approach, dt * response);
       e.vy = lerp(e.vy, sin(e.a) * e.v * approach, dt * response);
     }
+    if (e.dead) continue;
     e.x += e.vx * dt;
     e.y += e.vy * dt;
     if (p.guard > 0 && e.kind !== 4 && d < e.r + 46 * U) {
       specialHit(e, 9, fleet[p.id].color);
-    } else if (d < e.r * 0.83 + p.r) {
+    } else if (hypot(p.x - e.x, p.y - e.y) < e.r * 0.83 + p.r) {
       hurt();
       if (e.kind !== 4) {
         e.dead = true;
@@ -588,7 +581,7 @@ function update(dt) {
   tickEcho(dt);
   if (cross) beatUpgrades();
   moveShip(dt);
-  moveEnemies(game.slow > 0 ? dt * 0.25 : dt, cross);
+  moveEnemies(game.slow > 0 ? dt * 0.25 : dt, cross, dt);
   projectiles(dt);
   if (!game.toSpawn && !enemies.length && !game.finished) {
     if (!game.transition) {
@@ -602,33 +595,11 @@ function update(dt) {
     game.transition -= dt;
     if (game.transition <= 0) {
       game.transition = 0;
-      if (game.wave % 2 === 0) openUpgrades();
+      if (game.practice >= 0) endRun();
+      else if (game.wave % 2 === 0) openUpgrades();
       else nextWave();
     }
   }
-}
-function bossArt(e) {
-  c.save();
-  c.translate(e.x, e.y);
-  c.scale(e.r / 60, e.r / 60);
-  c.rotate(e.rot);
-  glow(0, 0, 130, '#ff1167', 0.66);
-  for (let j = 0; j < 8; j++) {
-    c.rotate(PI / 4);
-    poly([26, 0, 46, -17, 71, -8, 46, 15], '#440937', hot, 2.4);
-    path([35, -1, 47, -9, 67, -7], null, '#ff9cb6', 1.5);
-    circle(47, -1, 4, '#fff5c8');
-    glow(47, -1, 13, gold, 0.8);
-  }
-  circle(0, 0, 36, '#100928', gold, 2.1);
-  c.rotate(-3 * e.rot);
-  for (let j = 0; j < 3; j++) {
-    c.rotate(2.094);
-    poly([-29, 2, 14, -23, 11, 25], null, hot, 2.8);
-  }
-  circle(0, 0, 10 + thump * 3, '#fff6b3');
-  glow(0, 0, 36, '#ff3568', 0.77);
-  c.restore();
 }
 function lettering(text, x, y, size, col, bold = false) {
   c.save();
@@ -649,6 +620,7 @@ function drawBattle(t) {
   const craft = fleet[player.id];
   c.save();
   if (!reduce) c.translate(rand(-1, 1) * game.shake * U, rand(-1, 1) * game.shake * U);
+  if (game.boss && !game.boss.dead) drawBossField(game.boss);
   c.globalCompositeOperation = 'lighter';
   for (let j = 1; j < player.tail.length; j++) {
     const a = player.tail[j - 1],
@@ -768,14 +740,16 @@ function drawBattle(t) {
     const txt = game.transition
       ? 'WAVE CLEAR'
       : game.boss
-      ? 'BOSS WAVE'
+      ? game.boss.style.name.toUpperCase()
       : 'WAVE ' + String(game.wave).padStart(2, '0');
-    lettering(txt, w * 0.5, h * 0.32, 38 * U, game.boss ? hot : '#f2fdff', true);
+    lettering(txt, w * 0.5, h * 0.32, 38 * U, game.boss ? game.boss.style.color : '#f2fdff', true);
     lettering(
       game.transition
-        ? '+' + game.wave * 500 + (game.wave % 2 === 0 ? '   •   UPGRADE READY' : '')
+        ? game.practice >= 0
+          ? 'BOSS DEFEATED'
+          : '+' + game.wave * 500 + (game.wave % 2 === 0 ? '   •   UPGRADE READY' : '')
         : game.boss
-        ? 'DESTROY THE CORE'
+        ? game.boss.style.cue.toUpperCase()
         : game.wave === 1
         ? matchMedia('(pointer:coarse)').matches
           ? 'DRAG LEFT SIDE TO MOVE  •  AUTO-FIRE'
@@ -811,10 +785,7 @@ function syncHud() {
     $('ships').dataset.lives = player.hp;
     $('ships').innerHTML = player.hp > 5 ? '<i></i> ×' + player.hp : '<i></i>'.repeat(player.hp);
   }
-  setText('wave', (game.boss ? 'Boss ' : 'Wave ') + String(game.wave).padStart(2, '0'));
-  $('boss').hidden = !game.boss;
-  if (game.boss)
-    $('boss').firstElementChild.style.width = clamp(game.boss.hp / game.boss.full) * 100 + '%';
+  syncBossHud();
   $('pulse').style.setProperty('--pct', 100 * (1 - player.pulse / pulseTime()) + '%');
   $('pulse').classList.toggle('cool', player.pulse > 0);
   $('pulse').style.color = !player.pulse && onDownbeat() ? '#fff' : '';

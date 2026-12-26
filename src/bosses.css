@@ -1,0 +1,328 @@
+#bosses {
+  display: flex;
+  gap: 0.55em;
+  height: 2.88em;
+  padding: 0 1em;
+  border: 1px solid #ff759474;
+  border-radius: 0.54em;
+  background: #240e2dba;
+  color: #ff9cb3;
+  font-size: 1em;
+  letter-spacing: 0.09em;
+}
+#bosses:hover,
+#bosses:focus-visible {
+  background: #49183d;
+  color: #ffe2f2;
+}
+#bosses svg {
+  width: 1.42em;
+  height: 1.42em;
+}
+#bossRoom {
+  width: 64em;
+  padding: 1.52em 1.7em 1.3em;
+  font-size: clamp(13px, min(1.39vw, 2.3vh), 21px);
+}
+#bossRoom header {
+  position: relative;
+}
+#bossRoom h2 {
+  margin: 0.12em 0 0.73em;
+}
+#bossRoom header > button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+#bossRoom .draftEyebrow {
+  color: #ff8baa;
+}
+#bossRoom footer {
+  margin-top: 1.35em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+#bossRoom footer span {
+  letter-spacing: 0.08em;
+  font-size: 0.86em;
+  color: var(--ice);
+}
+#bossRoom footer span + span {
+  letter-spacing: 0;
+  font-size: 0.9em;
+  color: #c5caea;
+  text-transform: none;
+}
+#bossList {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1em;
+}
+.bossCard {
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: left;
+  align-items: stretch;
+  border-radius: 0.6em;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--boss) 55%, transparent);
+  background: linear-gradient(166deg, #191c41, #0b0b28);
+  letter-spacing: 0;
+  white-space: normal;
+  min-width: 0;
+}
+.bossCard:focus-visible,
+.bossCard:hover {
+  border-color: var(--boss);
+  box-shadow: 0 0 1.5em color-mix(in srgb, var(--boss) 24%, transparent);
+  outline-offset: 3px;
+  outline-color: var(--boss);
+}
+.bossCard:hover {
+  transform: translateY(-0.22em);
+}
+.bossThumb {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 260/214;
+  overflow: hidden;
+  border-bottom: 1px solid #7778b457;
+}
+.bossThumb canvas {
+  object-fit: cover;
+}
+.bossThumb small {
+  position: absolute;
+  top: 1em;
+  left: 1em;
+  font-size: 0.74em;
+  letter-spacing: 0.12em;
+  color: var(--boss);
+  text-shadow: 0 1px 4px #000;
+}
+.bossText {
+  padding: 1.08em 1em 1.3em;
+}
+.bossText strong {
+  display: block;
+  transform: skewX(-9deg);
+  font: 900 1.45em Orbitron, sans-serif;
+  letter-spacing: 0.035em;
+}
+.bossText b {
+  display: block;
+  font-size: 0.8em;
+  letter-spacing: 0.13em;
+  color: var(--boss);
+  margin: 0.23em 0 0.82em;
+}
+.bossText > span {
+  display: block;
+  font-size: 0.92em;
+  line-height: 1.45;
+  text-transform: none;
+  color: #d4d8ff;
+}
+#moreBosses {
+  display: flex;
+  margin: auto;
+  color: #ff94aa;
+}
+#boss,
+#boss div {
+  height: auto;
+  background: none;
+  box-shadow: none;
+}
+#boss {
+  width: min(33vw, 18em);
+  margin: 0.38em auto 0;
+}
+#boss #bossLife {
+  height: 6px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #3f3059;
+  box-shadow: 0 0 11px #100929;
+}
+#bossLife i {
+  display: block;
+  height: 100%;
+  background: var(--boss);
+}
+#bossLife:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  width: 2px;
+  background: #26102f;
+}
+#bossBeat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  margin-top: 0.48em;
+}
+#bossBeat span {
+  background: #4a456c;
+  border: 1px solid #9890bd;
+  width: 1.05em;
+  height: 0.36em;
+  transform: skewX(-22deg);
+}
+#bossBeat span.hit {
+  background: var(--boss);
+  border-color: #fff;
+  box-shadow: 0 0 8px var(--boss);
+}
+#bossBeat b {
+  font-size: 0.72em;
+  margin-left: 0.55em;
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 5px #000;
+  color: #fff;
+  white-space: nowrap;
+}
+#bossBeat.locked b {
+  color: #ffb572;
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 499px) {
+  #bossRoom {
+    font-size: clamp(12px, min(3.35vw, 1.76vh), 15px);
+    width: 36em;
+    padding: 1.2em;
+  }
+  #bossRoom h2 {
+    font-size: 1.5em;
+  }
+  #bossList {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8em;
+  }
+  .bossText {
+    padding: 0.67em 0.76em 0.87em;
+  }
+  .bossText strong {
+    font-size: 1.19em;
+  }
+  .bossText b {
+    font-size: 0.77em;
+    letter-spacing: 0.07em;
+    margin-bottom: 0.45em;
+  }
+  .bossText > span {
+    font-size: 0.96em;
+    line-height: 1.24;
+  }
+  .bossThumb {
+    aspect-ratio: 1.65;
+  }
+  .bossThumb canvas {
+    object-fit: contain;
+  }
+  .bossThumb small {
+    top: 0.58em;
+    left: 0.56em;
+    font-size: 0.7em;
+  }
+  #exitBosses {
+    font-size: 0.82em;
+  }
+  #bossRoom footer {
+    margin-top: 0.9em;
+    flex-direction: column;
+    gap: 0.27em;
+  }
+  #bosses {
+    height: 3.25em;
+    padding: 0 0.75em;
+  }
+  #bosses svg {
+    display: none;
+  }
+  #stage:has(#boss:not([hidden])) {
+    top: calc(var(--vert) + 0.42em);
+  }
+  #stage:has(#boss:not([hidden])) #wave {
+    font-size: 0.81em;
+    letter-spacing: 0.08em;
+  }
+  #boss {
+    font-size: 0.91em;
+  }
+}
+@media (max-width: 415px) {
+  #tools {
+    gap: 0.39em;
+  }
+  #tools #bosses {
+    font-size: 0.8em;
+    height: 4em;
+  }
+  #record {
+    gap: 0.52em;
+  }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  #bossRoom {
+    padding: 0.96em 0.9em;
+  }
+  #bossList {
+    grid-template-columns: 1fr;
+    gap: 0.64em;
+  }
+  .bossCard {
+    display: grid;
+    grid-template-columns: 31% 1fr;
+  }
+  .bossThumb {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .bossText b {
+    margin: 0.1em 0 0.19em;
+  }
+  .bossThumb small {
+    display: none;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) and (min-width: 500px) {
+  #bossRoom {
+    font-size: clamp(10px, min(1.62vw, 3vh), 14px);
+    padding: 1em 1.3em;
+  }
+  #bossRoom h2 {
+    font-size: 1.3em;
+  }
+  .bossText {
+    padding: 0.62em 0.7em 0.85em;
+  }
+  .bossText strong {
+    font-size: 1.22em;
+  }
+  .bossText > span {
+    line-height: 1.23;
+    font-size: 0.99em;
+  }
+  .bossText b {
+    margin-bottom: 0.44em;
+    letter-spacing: 0.08em;
+  }
+  .bossThumb {
+    aspect-ratio: 1.59;
+  }
+  .bossThumb canvas {
+    object-fit: contain;
+  }
+  #bossRoom footer {
+    margin-top: 0.8em;
+  }
+}

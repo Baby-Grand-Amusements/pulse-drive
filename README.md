@@ -18,6 +18,21 @@ Move with **WASD**. Your ship aims and fires automatically. Tap **Space** on the
 
 On a touchscreen, drag the left side to move and the right side to aim. Tap the buttons at the bottom for Pulse and your special move.
 
+## Bosses
+
+Every fourth wave brings a boss. The order repeats after wave 16, with more health as you progress. Each fight changes at half health. Watch the four beat lights below the health bar. A lock counts down for two beats before a laser, charge or impact hits.
+
+[![Choose Helix, Vesper, Ramjet or Eclipse for a practice fight](docs/bosses.png)](https://dills122.github.io/pulse-drive/)
+
+| First wave | Boss | How to dodge |
+| --- | --- | --- |
+| 4 | Helix | Weave between its spirals. The arms reverse in phase two. |
+| 8 | Vesper | Move between the dashed laser lanes before they light up. |
+| 12 | Ramjet | Move across the charge path, then dodge the burst at the end. |
+| 16 | Eclipse | Leave the marked circles, then fly through gaps in the bullet rings. |
+
+Choose **Bosses** on the title screen or press **R**, then select a portrait or press **1–4**. Practice uses your equipped ship with no drafted upgrades and the same starting boss health for all four fights. Practice results do not affect your high score.
+
 ## Build a ship
 
 Combat freezes every two waves. Choose one of three cards. Pick the same card again to raise its level, or combine two different cards to unlock an evolution. A new run starts with a clean ship.
@@ -42,6 +57,7 @@ Combat freezes every two waves. Choose one of three cards. Pick the same card ag
 | Esc or P | Pause and inspect your build |
 | B or [ and ] | Open the map picker or switch maps |
 | M or F | Toggle mute or fullscreen |
+| R | Open boss practice from the title screen |
 | H or V | Open the hangar or visualizer from the title screen |
 
 ## Music and maps
@@ -62,10 +78,11 @@ npm run check
 Open `dist/index.html` directly in a browser. The standalone file contains the scripts, styles, music, map previews, fonts and licenses. It works offline.
 
 - `src/combat.js` and `src/fleet.js` handle waves, weapons and abilities.
+- `src/bosses.js` handles attack timing and collision geometry. `src/boss-art.js` draws the ships and warnings. `src/boss-room.js` handles practice and the boss HUD.
 - `src/upgrades.js` deals cards. `src/evolutions.js` defines the recipes and special effects, and `src/draft.js` renders the cards and guide.
 - `src/audio.js` manages Web Audio playback, analysis and transitions.
 - `src/studio.js` controls scene selection. The renderers include Canvas and WebGL effects.
-- `tests/upgrades.test.cjs` checks draft rules, combat effects, combinations and replay resets using a seeded simulation.
+- The seeded simulations in `tests/` check boss timing, phase changes, rewards, draft rules, combat effects, combinations and replay resets.
 
 ## Deployment
 

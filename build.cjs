@@ -41,12 +41,15 @@ const code =
     'fields',
     'scenes',
     'roads',
+    'bosses',
+    'boss-art',
     'combat',
     'studio',
     'hangar',
     'upgrades',
     'evolutions',
     'draft',
+    'boss-room',
     'ui',
   ]
     .map((k) => src(k + '.js'))
@@ -61,6 +64,7 @@ const out = src('index.html')
       src('style.css') +
       src('hangar.css') +
       src('draft.css') +
+      src('bosses.css') +
       '\n' +
       src('studio.css').replace('__ATLAS__', fs.readFileSync(__dirname + '/assets/atlas.jpg', 'base64'))
   )
