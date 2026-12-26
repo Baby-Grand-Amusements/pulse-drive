@@ -66,15 +66,16 @@ function menu() {
   game = null;
   uiMode('title');
 }
-function begin() {
+function begin(practice = -1) {
   hidePanel();
   initAudio();
   uiMode('play');
-  freshGame();
+  freshGame(practice);
   play(true);
   sound('start');
 }
 function writeBest() {
+  if (game.practice >= 0) return;
   if (game.score > record) {
     record = game.score;
     save('best', String(record));
@@ -91,6 +92,8 @@ function openPanel(kind) {
   which = kind;
   const help = kind === 'help',
     over = kind === 'over';
+  const training = !help && game.practice >= 0;
+  $('moreBosses').hidden = !training;
   $('guide').hidden = !help;
   $('swapShip').hidden = !over;
   if (help) {
@@ -107,16 +110,28 @@ function openPanel(kind) {
   $('close').hidden = over;
   setText(
     'kicker',
-    help ? 'Flight manual' : over && game.score > game.oldRecord ? 'New high score' : 'Pulse Drive'
+    help
+      ? 'Flight manual'
+      : training
+      ? game.boss.style.name + ' · Practice'
+      : over && game.score > game.oldRecord
+      ? 'New high score'
+      : 'Pulse Drive'
   );
-  setText('heading', help ? 'How to play' : over ? 'Game over' : 'Paused');
+  setText(
+    'heading',
+    help ? 'How to play' : over ? (training && player.hp > 0 ? 'Victory' : 'Game over') : 'Paused'
+  );
   if (!help) {
     showBuild(over);
+    if (training) {
+      $('showRecipes').hidden = true;
+      $('nextUpgrade').hidden = true;
+    } else $('showRecipes').hidden = false;
     setText('total', num(game.score));
     setText(
       'stats',
-      'Wave ' +
-        String(game.wave).padStart(2, '0') +
+      (training ? Math.floor(game.t) + 's' : 'Wave ' + waveNumber(game.wave)) +
         '   ·   ' +
         game.kills +
         (game.kills === 1 ? ' kill' : ' kills') +
@@ -124,7 +139,13 @@ function openPanel(kind) {
         game.bestStreak
     );
   }
-  $('accept').firstElementChild.textContent = help ? 'Start game' : over ? 'Play again' : 'Resume';
+  $('accept').firstElementChild.textContent = help
+    ? 'Start game'
+    : over
+    ? training
+      ? 'Rematch'
+      : 'Play again'
+    : 'Resume';
   panel.showModal();
   $('accept').focus({ preventScroll: true });
 }
@@ -208,7 +229,7 @@ $('mute').onclick = () => {
   if (!stopped) initAudio();
   setMute(!muted);
 };
-$('start').onclick = begin;
+$('start').onclick = () => begin();
 $('viz').onclick = startViz;
 $('back').onclick = goBack;
 $('prev').onclick = () => cycle(-1);
@@ -274,7 +295,7 @@ $('file').onchange = (ev) => {
 $('help').onclick = () => openPanel('help');
 $('close').onclick = goBack;
 $('home').onclick = menu;
-$('accept').onclick = () => (which === 'pause' ? pause() : begin());
+$('accept').onclick = () => (which === 'pause' ? pause() : begin(which === 'over' ? game.practice : -1));
 panel.oncancel = (e) => {
   e.preventDefault();
   goBack();
@@ -301,6 +322,10 @@ document.addEventListener('keydown', (e) => {
   const key = e.code;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   wake();
+  if ($('bossRoom').open) {
+    bossRoomKeys(e);
+    return;
+  }
   if ($('recipeBook').open) {
     if (key === 'KeyE' && !e.repeat) $('recipeBook').close();
     return;
@@ -328,7 +353,12 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (key === 'KeyE' && !e.repeat && (game?.offer || (panel.open && which !== 'help'))) {
+  if (
+    key === 'KeyE' &&
+    game?.practice < 0 &&
+    !e.repeat &&
+    (game?.offer || (panel.open && which !== 'help'))
+  ) {
     e.preventDefault();
     openRecipes();
     return;
@@ -383,6 +413,7 @@ document.addEventListener('keydown', (e) => {
     if (key === 'Enter' || key === 'Space') begin();
     if (key === 'KeyV') startViz();
     if (key === 'KeyH') openHangar();
+    if (key === 'KeyR') openBossRoom();
     return;
   }
   if (listening()) {
@@ -486,6 +517,10 @@ function render(time) {
   const dt = clamp((time - lastFrame) / 1000, 0, 0.08);
   lastFrame = time;
   if (document.hidden) return;
+  if ($('bossRoom').open) {
+    drawBossRoom(time);
+    return;
+  }
   if (hangar.open) {
     drawHangar(time);
     return;
