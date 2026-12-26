@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 435" aria-hidden="true" overflow="visible">
+<defs>
+  <linearGradient id="metal" x2="0" y2="1">
+    <stop stop-color="#f2ffff"/><stop offset=".055" stop-color="#9cfcff"/><stop offset=".24" stop-color="#4bdeff"/>
+    <stop offset=".45" stop-color="#e6ffff"/><stop offset=".49" stop-color="#fff"/>
+    <stop offset=".5" stop-color="#476bef"/><stop offset=".51" stop-color="#132293"/><stop offset=".61" stop-color="#3545de"/>
+    <stop offset=".8" stop-color="#8194ff"/><stop offset=".96" stop-color="#fafaff"/><stop offset="1" stop-color="#7fcfff"/>
+  </linearGradient>
+  <linearGradient id="rim" x2="0" y2="1">
+    <stop stop-color="white"/><stop offset=".52" stop-color="#80fcff"/><stop offset=".55" stop-color="#398eff"/><stop offset="1" stop-color="#e5fbff"/>
+  </linearGradient>
+  <linearGradient id="paint" x2=".12" y2="1">
+    <stop stop-color="#ffcaef"/><stop offset=".19" stop-color="#ff73c5"/><stop offset=".45" stop-color="#ff2b97"/>
+    <stop offset=".77" stop-color="#ff0871"/><stop offset="1" stop-color="#ff327d"/>
+  </linearGradient>
+  <g id="pulseform" fill-rule="evenodd">
+    <path d="M0 0 H130 L151 21V78L127 102H45V147H0ZM45 34V68H101L107 62V40L101 34Z"/>
+    <path d="M161 0H206V104L213 111H257L265 103V0H310V123L286 147H184L161 124Z"/>
+    <path d="M322 0H367V110H451L443 147H322Z"/>
+    <path d="M484 0H608L600 35H511L505 41V51L511 57H584L605 78V125L583 147H453L461 110H555L561 104V94L556 89H484L461 67V23Z"/>
+    <path d="M618 0H763L755 35H663V56H743L736 88H663V111H757L749 147H618Z"/>
+  </g>
+  <g id="driveform" fill-rule="evenodd">
+    <path d="M-9 21 Q44 -8 118 -3 C198 2 163 79 84 131 Q42 158 -11 166L-2 150L-10 155L9 121L53 37L8 46L23 37L-13 44L8 29L-21 36ZM86 29L51 104L42 118 Q109 82 125 44Q132 24 86 29Z"/>
+    <path d="M142 29Q207 -2 274 0C324 2 316 39 275 66L223 94L269 179L250 164L254 176L231 147L235 158L190 106L158 155L162 139L148 159L152 146L130 168L181 40L146 48L158 38L132 44ZM218 34L197 73Q241 57 262 34Q262 26 218 34Z"/>
+    <path d="M339 9L356 4L349 18L369 -2L364 14L381 1L306 147L299 146L286 162L286 149L270 165L278 139L266 157Q288 94 339 9Z"/>
+    <path d="M389 10L400 14L407 0L410 14L426 0L401 102L528 -26L513 -3L539 -22L516 11L528 3L387 156L378 151L367 162L368 150L355 144Q362 90 389 10Z"/>
+    <path transform="translate(37 -2)" d="M525 10L686 -12L645 3L661 3L625 16L642 15L609 27L546 34L523 66L620 54L588 65L607 66L570 75L586 76L505 94L482 126L608 105L582 117L611 115L542 137L553 138L440 162L430 148L445 122L457 102L440 101L453 91L448 85L476 76L498 43L485 42Z"/>
+  </g>
+  <g id="sweep">
+   <path d="M-10 189Q243 147 643 166L580 170L613 174L466 177L526 181Q238 173 49 205L64 200L-31 212L22 198L-17 202Z"/>
+   <path d="M42 211Q302 167 502 194Q263 184 42 211ZM439 157L603 156L512 152L556 148ZM-46 192L182 161L43 176ZM508 185L646 190L583 184Z"/>
+  </g>
+  <radialGradient id="shimmer">
+    <stop stop-color="white"/><stop offset=".23" stop-color="#baffff" stop-opacity=".9"/><stop offset="1" stop-color="#40c5ff" stop-opacity="0"/>
+  </radialGradient>
+  <g id="gleam">
+    <circle r="34" fill="url(#shimmer)"/><path fill="white" d="M-61 0L-7 -2L-2 -6L0 -34L2 -6L6 -2L61 0L6 2L2 5L0 34L-2 5L-6 2Z"/>
+  </g>
+  <mask id="scratches" maskUnits="userSpaceOnUse" x="-80" y="-50" width="840" height="300">
+    <path fill="white" d="M-80 -50H760V250H-80Z"/><path fill="black" d="__GRAIN__"/>
+  </mask>
+</defs>
+<g transform="translate(91 46) skewX(-14)" stroke-linejoin="round">
+  <use xlink:href="#pulseform" stroke="#21125a" stroke-width="17" y="13"/>
+  <use xlink:href="#pulseform" fill="#131364" stroke="#5274ff" stroke-width="10" y="11"/>
+  <use xlink:href="#pulseform" fill="#0a0a48" stroke="#0a0a48" stroke-width="9" y="9"/>
+  <use xlink:href="#pulseform" fill="#154698" stroke="#0c032f" stroke-width="12"/>
+  <use xlink:href="#pulseform" fill="#143e95" stroke="url(#rim)" stroke-width="8"/>
+  <use xlink:href="#pulseform" fill="url(#metal)" stroke="#0d2677" stroke-width="4"/>
+  <use xlink:href="#pulseform" fill="none" stroke="white" stroke-width="1.8"/>
+</g>
+<use xlink:href="#gleam" transform="translate(125 42) scale(1.1)"/>
+<use xlink:href="#gleam" transform="translate(676 135) scale(.8)"/>
+<use xlink:href="#gleam" transform="translate(340 43) scale(.55)"/>
+<use xlink:href="#gleam" transform="translate(72 196) scale(.7)"/>
+<g transform="translate(132 205) rotate(-7 305 75)">
+  <use xlink:href="#driveform" fill="#100426" stroke="#100426" stroke-linejoin="round" stroke-width="12" y="6"/>
+  <use xlink:href="#driveform" fill="#ff0077" opacity=".95" style="filter:blur(11px)"/>
+  <g mask="url(#scratches)">
+    <use xlink:href="#driveform" fill="url(#paint)" stroke="#ff48a5" stroke-width=".9"/>
+    <use xlink:href="#sweep" fill="#ff1280"/>
+  </g>
+  <g stroke="#ff3694" stroke-linecap="round" fill="none">
+   <path stroke-width="2" d="M-9 135L34 51M-21 164L0 134M119 173L166 57M141 164L195 47M257 157L323 34M344 146L379 34M457 58L531 -14M419 151L458 90M468 19L657 -17M-51 212L126 185M79 211L282 186"/>
+   <path stroke-width="1" d="M5 121L-23 166M22 14L116 -10M100 177L144 93M236 155L269 199M332 153L368 57M403 143L544 0M532 1L715 -16M297 181L660 187"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,651 @@
+#draftPanel {
+  width: 56em;
+  font-size: clamp(13px, min(1.54vw, 2.56vh), 21px);
+  padding: 1.8em 1.9em 1.35em;
+  background: linear-gradient(145deg, #151337fa, #090922f7 68%), #0a0925;
+  border-color: #7964cd99;
+}
+#draftPanel::backdrop {
+  background: #0201189c;
+  backdrop-filter: blur(4px);
+}
+#draftPanel header {
+  position: relative;
+}
+#draftTitle {
+  font-size: 1.9em;
+  margin: 0.16em 0 0.8em;
+  outline: none;
+}
+.draftEyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1em;
+  color: var(--ice);
+  font-size: 0.75em;
+  letter-spacing: 0.18em;
+}
+.draftEyebrow:before,
+.draftEyebrow:after {
+  content: '';
+  width: 4em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #5affff99);
+}
+.draftEyebrow:after {
+  transform: scaleX(-1);
+}
+#pauseDraft {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 0.88em;
+}
+#choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1em;
+}
+.tierCommonMod {
+  --tone: #61faff;
+  --shade: #1260ff;
+  --cast: 30, 168, 255;
+}
+.tierLegendaryMod {
+  --tone: #ffda78;
+  --shade: #ff4a13;
+  --cast: 255, 122, 29;
+}
+.tierRareMod {
+  --tone: #f4a3ff;
+  --shade: #902bff;
+  --cast: 189, 74, 255;
+}
+.modCard {
+  isolation: isolate;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  letter-spacing: 0;
+  border: 1px solid rgba(var(--cast), 0.66);
+  border-radius: 0.6em;
+  background: linear-gradient(170deg, rgba(var(--cast), 0.17), transparent 50%), #0d0f2b;
+  overflow: hidden;
+}
+.modTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--tone);
+  font-size: 0.72em;
+  letter-spacing: 0.15em;
+  position: absolute;
+  top: 1.15em;
+  left: 1.2em;
+  right: 1.2em;
+  z-index: 1;
+}
+.pickKey {
+  display: grid;
+  place-items: center;
+  font: 900 1.1em Orbitron, sans-serif;
+  width: 1.95em;
+  height: 1.95em;
+  letter-spacing: 0;
+  border: 1px solid rgba(var(--cast), 0.74);
+  border-radius: 0.32em;
+  background: rgba(var(--cast), 0.13);
+}
+.modImage {
+  height: 11.7em;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+      ellipse at 50% 55%,
+      rgba(var(--cast), 0.48),
+      rgba(var(--cast), 0.07) 50%,
+      transparent 72%
+    ),
+    repeating-linear-gradient(0deg, #03061b2b 0 1px, transparent 1px 4px), #080921;
+  border-bottom: 1px solid rgba(var(--cast), 0.3);
+  overflow: hidden;
+}
+.modCard .emblem {
+  width: 100%;
+  height: 100%;
+  color: var(--tone);
+  overflow: visible;
+  transform: translateY(0.5em);
+  transition: transform 0.2s;
+}
+.emblem .symbol {
+  filter: drop-shadow(0 0 6px var(--shade));
+}
+.modCopy {
+  padding: 1.05em 1em 1.2em;
+  flex: 1;
+  display: block;
+}
+.modCopy strong {
+  display: block;
+  font: 900 1.14em/1.24 Orbitron, sans-serif;
+  transform: skewX(-9deg);
+  letter-spacing: 0.02em;
+}
+.modCopy > span {
+  display: block;
+  margin-top: 0.57em;
+  font-size: 0.91em;
+  line-height: 1.45;
+  color: #d3dafb;
+  text-transform: none;
+}
+.modLevel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--tone);
+  font-size: 0.75em;
+  letter-spacing: 0.1em;
+  margin: 0 1.35em;
+  padding: 1.05em 0;
+  border-top: 1px solid rgba(var(--cast), 0.24);
+}
+.modLevel i {
+  display: inline-block;
+  width: 1.25em;
+  height: 0.46em;
+  transform: skewX(-24deg);
+  background: #565480;
+  margin-left: 0.35em;
+}
+.modLevel i.lit {
+  background: var(--tone);
+  box-shadow: 0 0 9px rgba(var(--cast), 0.69);
+}
+.modCard:focus-visible {
+  outline-offset: 3px;
+  border-color: var(--tone);
+}
+@media (hover: hover) {
+  .modCard:hover {
+    transform: translateY(-0.23em);
+    border-color: var(--tone);
+    box-shadow: 0 0 1.5em rgba(var(--cast), 0.25), inset 0 0 1em rgba(var(--cast), 0.1);
+  }
+  .modCard:hover .emblem {
+    transform: translateY(0.5em) scale(1.07);
+  }
+}
+.modCard:active {
+  transform: scale(0.97);
+}
+#draftTips {
+  margin-top: 1.55em;
+  display: flex;
+  gap: 0.4em 0.6em;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.84em;
+  text-transform: none;
+  flex-wrap: wrap;
+  color: #c1c6ec;
+}
+#draftTips b {
+  color: white;
+}
+#draftTips > b {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+#draftTips span[class$='Mod'] {
+  border: 1px solid rgba(var(--cast), 0.45);
+  padding: 0.22em 0.58em;
+  border-radius: 0.38em;
+  background: rgba(var(--cast), 0.09);
+  color: var(--tone);
+}
+#buildInfo,
+#nextUpgrade {
+  font-size: 0.86em;
+  letter-spacing: 0.04em;
+}
+#buildInfo summary {
+  color: var(--ice);
+  cursor: pointer;
+  padding: 0.68em 0;
+  margin: 0 auto 0.7em;
+  border: 1px solid #87fbff3c;
+  border-radius: 0.4em;
+  background: #18bbe910;
+}
+#buildItems {
+  max-height: 24dvh;
+  overflow: auto;
+  text-align: left;
+  margin-bottom: 1em;
+}
+#buildItems > div {
+  border-left: 2px solid var(--tone);
+  padding: 0.4em 0.8em;
+  margin: 0.62em 0;
+  background: rgba(var(--cast), 0.07);
+}
+#buildItems b {
+  color: var(--tone);
+}
+#buildItems span {
+  display: block;
+  text-transform: none;
+  color: #dcddff;
+  margin-top: 0.24em;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+#nextUpgrade {
+  color: #bfc4ee;
+  margin: 0.8em 0 0.45em;
+}
+#ships {
+  align-items: center;
+}
+@media (max-width: 735px) and (orientation: portrait), (max-width: 499px) {
+  #draftPanel {
+    padding: 1.3em 1em 1.15em;
+    font-size: clamp(12px, min(3.45vw, 1.92dvh), 17px);
+    width: 33em;
+  }
+  #draftTitle {
+    font-size: 1.27em;
+    margin: 0.28em 0 1em;
+  }
+  .draftEyebrow {
+    font-size: 0.76em;
+  }
+  .draftEyebrow:before,
+  .draftEyebrow:after {
+    width: 1.8em;
+  }
+  #pauseDraft {
+    font-size: 0.72em;
+    top: -0.25em;
+  }
+  #choices {
+    grid-template-columns: 1fr;
+    gap: 0.8em;
+  }
+  .modCard {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 9em;
+  }
+  .modImage {
+    grid-row: 1/3;
+    grid-column: 1;
+    height: 100%;
+    border: 0;
+    border-right: 1px solid rgba(var(--cast), 0.25);
+  }
+  .modCard .emblem {
+    transform: none;
+    width: 150%;
+    margin: 0 -25%;
+  }
+  .modTop {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    padding: 1.1em 1.25em 0;
+  }
+  .pickKey {
+    display: none;
+  }
+  .modCopy {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0.36em 0.84em 0.78em;
+  }
+  .modCopy strong {
+    font-size: 1.15em;
+  }
+  .modCopy > span {
+    font-size: 1em;
+    margin-top: 0.35em;
+    line-height: 1.24;
+  }
+  .modLevel {
+    position: absolute;
+    top: 1em;
+    right: 1.25em;
+    border: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.76em;
+  }
+  .modLevel i {
+    display: none;
+  }
+  #draftTips {
+    font-size: 0.96em;
+    margin-top: 1.1em;
+    gap: 0.3em 0.5em;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) and (min-width: 500px) {
+  #draftPanel {
+    padding: 0.9em 1.1em;
+    font-size: clamp(11.5px, min(1.65vw, 3.12vh), 15px);
+  }
+  #draftTitle {
+    font-size: 1.45em;
+    margin-bottom: 0.5em;
+  }
+  .modImage {
+    height: 26vh;
+  }
+  .modCard .emblem {
+    max-height: 26vh;
+    transform: none;
+  }
+  .modTop {
+    top: 0.6em;
+    left: 0.66em;
+    right: 0.66em;
+    font-size: 0.64em;
+  }
+  .modCopy {
+    padding: 0.6em 0.8em;
+  }
+  .modCopy > span {
+    line-height: 1.28;
+    margin-top: 0.25em;
+  }
+  .modLevel {
+    padding: 0.55em 0;
+    margin: 0 1em;
+  }
+  #draftTips {
+    margin-top: 0.7em;
+  }
+}
+@media (max-width: 365px) {
+  #draftPanel {
+    padding: 1.05em 0.76em;
+  }
+  #draftTitle {
+    font-size: 1.15em;
+  }
+  .modCard {
+    min-height: 8.15em;
+    grid-template-columns: 27% 1fr;
+  }
+  .modCopy strong {
+    font-size: 1.05em;
+  }
+}
+@media (min-width: 500px) and (max-height: 365px) and (orientation: landscape) {
+  #draftPanel {
+    font-size: 11px;
+    padding: 0.6em 0.85em;
+  }
+  #draftTitle {
+    font-size: 1.3em;
+  }
+  .modImage {
+    height: 23vh;
+  }
+  .modCard .emblem {
+    max-height: 23vh;
+  }
+  .modTop {
+    font-size: 0.6em;
+  }
+  .modCopy strong {
+    font-size: 1.04em;
+  }
+  .modLevel {
+    padding: 0.42em 0;
+  }
+  #draftTips {
+    margin-top: 0.5em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modCard .emblem {
+    transition: none;
+  }
+}
+
+.evolvedMod {
+  --tone: #69ffbf;
+  --cast: 53, 255, 163;
+}
+.modCard.tierLegendaryMod {
+  border-color: #ffcd59;
+  box-shadow: 0 0 1.6em #ff93151c, inset 0 0 0 3px #ff990e17;
+  background: linear-gradient(145deg, #56255b, #241636 50%, #412332);
+}
+.tierLegendaryMod .modImage {
+  background: radial-gradient(circle at 50% 56%, #ffa52d99, #91362250 48%, transparent 71%),
+    repeating-conic-gradient(from 6deg at 50% 56%, #ffaa1720 0 1deg, transparent 2deg 12deg), #231029;
+}
+.modCard.tierLegendaryMod .modTop b:before {
+  content: '✦ ';
+  color: #fff3a8;
+}
+.modLevel b {
+  font-weight: inherit;
+}
+.modCard.canEvolve {
+  border-color: #6affc0;
+  box-shadow: 0 0 1.35em #23eb9933;
+}
+.modCopy em {
+  display: block;
+  margin-top: 0.64em;
+  font-style: normal;
+  font-size: 0.8em;
+  color: #70ffbc;
+  letter-spacing: 0.065em;
+}
+#draftFooter {
+  display: flex;
+  align-items: center;
+  gap: 0.7em 1.4em;
+  margin-top: 1.2em;
+  justify-content: space-between;
+}
+#draftTips {
+  margin: 0;
+  justify-content: start;
+  text-align: left;
+  flex: 1;
+}
+#draftTips .evoHint {
+  line-height: 1.4;
+  display: block;
+  font-size: 0.98em;
+}
+#draftTips .evoHint b {
+  display: inline-block;
+  text-transform: uppercase;
+  color: #70ffbc;
+  margin-right: 0.45em;
+  letter-spacing: 0.05em;
+}
+.recipeButton {
+  border: 1px solid #75ffce76;
+  color: #83ffd0;
+  background: #0e403a70;
+  border-radius: 0.48em;
+  padding: 0.85em 1em;
+  gap: 0.55em;
+  font-size: 0.74em;
+}
+.recipeButton:hover {
+  border-color: #83ffd0;
+  background: #11705377;
+}
+#showRecipes {
+  margin: 0.9em auto 0;
+}
+#recipeBook {
+  width: 47em;
+  padding: 1.6em 1.7em;
+  font-size: clamp(13px, min(1.65vw, 2.04vh), 19px);
+}
+#recipeBook header {
+  position: relative;
+}
+#closeRecipes {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+#recipeBook h2 {
+  margin: 0.2em 0 0.33em;
+}
+#recipeBook p {
+  font-size: 0.92em;
+  text-transform: none;
+  color: #ced3ee;
+  line-height: 1.35;
+  margin: 0.4em 0 1.2em;
+}
+#recipeList {
+  display: grid;
+  gap: 0.52em;
+}
+#recipeList article {
+  display: grid;
+  grid-template-columns: 42% 1fr 4.5em;
+  gap: 0.7em;
+  align-items: center;
+  text-align: left;
+  border: 1px solid #8683c953;
+  border-radius: 0.6em;
+  background: #18183a;
+  padding: 0.85em 0.94em;
+}
+#recipeList b {
+  display: block;
+  font: 900 1.05em Orbitron;
+  transform: skewX(-8deg);
+  margin-bottom: 0.24em;
+}
+#recipeList article div > span {
+  font-size: 0.83em;
+  text-transform: none;
+  color: #b0b1d9;
+}
+#recipeList article small {
+  font-size: 0.77em;
+  text-align: right;
+  letter-spacing: 0.06em;
+  color: #b7b7e6;
+}
+#recipeList p {
+  margin: 0;
+  font-size: 0.86em;
+}
+#recipeList article[data-count='1'] {
+  border-color: #4cdffd91;
+  background: #0c2342;
+}
+#recipeList article[data-count='2'] {
+  border-color: #5cffba93;
+  background: #092636;
+}
+#recipeList .collected,
+#recipeList [data-count='2'] small,
+#recipeList [data-count='2'] b {
+  color: #73ffbe;
+}
+@media (max-width: 735px) and (orientation: portrait), (max-width: 499px) {
+  #draftFooter {
+    flex-direction: column;
+    margin-top: 0.9em;
+    gap: 0.75em;
+  }
+  #draftTips {
+    justify-content: center;
+    text-align: center;
+    font-size: 0.87em;
+  }
+  #draftRecipes {
+    font-size: 0.84em;
+  }
+  .modLevel b {
+    display: none;
+  }
+  .modCopy em {
+    margin-top: 0.31em;
+  }
+  #recipeBook {
+    padding: 1.15em;
+  }
+  #recipeBook h2 {
+    font-size: 1.5em;
+  }
+  #recipeList article {
+    display: block;
+    position: relative;
+    padding: 0.73em;
+  }
+  #recipeList article small {
+    position: absolute;
+    top: 1.2em;
+    right: 0.9em;
+  }
+  #recipeList p {
+    margin-top: 0.38em;
+    font-size: 0.94em;
+  }
+  #recipeList article div > span {
+    font-size: 0.94em;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  #draftFooter {
+    margin-top: 0.66em;
+  }
+  #draftTips {
+    font-size: 0.82em;
+  }
+  #draftRecipes {
+    padding: 0.55em 0.8em;
+  }
+  .modLevel b {
+    display: none;
+  }
+  .modCopy em {
+    margin-top: 0.25em;
+  }
+  .modImage {
+    height: 23vh;
+  }
+  .modCard .emblem {
+    max-height: 23vh;
+  }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .modImage {
+    height: 19vh;
+  }
+  .modCard .emblem {
+    max-height: 19vh;
+  }
+  .modTop {
+    font-size: 0.55em;
+  }
+  #draftPanel {
+    font-size: 10.7px;
+  }
+}

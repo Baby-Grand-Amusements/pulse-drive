@@ -1,0 +1,461 @@
+#loadout {
+  display: flex;
+  gap: 0.52em;
+}
+#loadout .selection {
+  gap: 0.47em;
+  padding: 0 0.7em;
+}
+#chooseShip span,
+#chooseShip svg {
+  color: var(--hull);
+}
+#ships i {
+  background: var(--hull);
+}
+#swapShip {
+  display: flex;
+  margin: auto;
+  color: var(--ice);
+}
+#guide #guideSkill {
+  margin: 0.55em 0;
+  color: #edf4ff;
+}
+#actions {
+  position: absolute;
+  left: 50%;
+  bottom: max(2.8%, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.7em;
+}
+#actions button {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  color: var(--ice);
+  background: #050520db;
+  min-width: 10.8em;
+  padding: 0.73em 1.12em;
+  pointer-events: auto;
+  flex-direction: column;
+  border: 1px solid #8384ee51;
+  gap: 0.41em;
+  letter-spacing: 0.09em;
+  border-radius: 6px;
+  font-size: 0.87em;
+}
+#actions button span {
+  display: flex;
+  align-items: center;
+  gap: 0.52em;
+  min-height: 1.7em;
+}
+#actions button i {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(to right, currentColor var(--pct, 100%), #373568 var(--pct, 100%));
+  box-shadow: 0 0 7px currentColor;
+}
+#actions #skill {
+  color: var(--hull);
+}
+#actions button.cool,
+#actions #skill.cool {
+  color: #a29ad0;
+}
+#actions #skill.perfect {
+  border-color: var(--hull);
+}
+#skillName {
+  font-weight: 700;
+}
+#pace {
+  display: flex;
+  margin: -0.36em 0 0.89em;
+  gap: 0.33em;
+}
+#pace button {
+  flex: 1;
+  padding: 0.8em 0.23em;
+  font-size: 0.76em;
+  border: 1px solid #93aeff40;
+  color: #bfccea;
+  border-radius: 5px;
+  background: #080c27;
+}
+#pace button[aria-pressed='true'] {
+  color: var(--ice);
+  background: #194057;
+  border-color: #75f5ff90;
+}
+#pace button:hover {
+  border-color: #56faff;
+}
+#jukebox #adaptive {
+  margin-bottom: 0.85em;
+}
+#mixDetail {
+  font-size: 0.78em;
+  letter-spacing: 0;
+}
+#hangar[open] {
+  color: #f2fbff;
+  width: min(940px, 94vw);
+  padding: 1.64em 1.8em;
+  background: linear-gradient(158deg, #161337, #070a20 78%);
+  font-size: clamp(13px, min(1.55vw, 2vh), 17px);
+  text-align: left;
+  overflow: auto;
+}
+#hangar header,
+#hangar footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+#hangar h2 {
+  font-size: 1.82em;
+  margin: 0;
+  letter-spacing: 0.085em;
+}
+#exitHangar {
+  width: 2.35em;
+  height: 2.35em;
+}
+#roster {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.4em 0;
+  gap: 1em;
+}
+.fighter {
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-direction: column;
+  min-width: 0;
+  white-space: normal;
+  color: #f4faff;
+  background: #10122c;
+  border: 1px solid #42446b;
+  border-radius: 10px;
+  letter-spacing: 0.045em;
+  text-align: left;
+  font-size: 1em;
+}
+.fighter:hover {
+  border-color: var(--tint);
+}
+.fighter[aria-pressed='true'] {
+  border-color: var(--tint);
+  box-shadow: 0 0 0 1px var(--tint), 0 0 18px color-mix(in srgb, var(--tint) 13%, transparent);
+}
+.portrait {
+  position: relative;
+  height: clamp(120px, 26vh, 218px);
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid #444673;
+}
+.portrait i,
+.portrait span {
+  position: absolute;
+  top: 1em;
+  left: 1em;
+  font: 900 0.77em Orbitron;
+  letter-spacing: 0.1em;
+  color: var(--tint);
+}
+.portrait span {
+  left: auto;
+  right: 0.84em;
+  display: none;
+}
+.fighter[aria-pressed='true'] .portrait span {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  border-radius: 50%;
+  width: 1.76em;
+  height: 1.76em;
+  color: #111032;
+  letter-spacing: 0;
+}
+.spec {
+  padding: 1.12em;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  background: linear-gradient(#131636, #0b0d26);
+}
+.spec b {
+  font: 900 1.44em Orbitron;
+  letter-spacing: 0.06em;
+  transform: skewX(-9deg);
+}
+.spec small {
+  font-size: 0.82em;
+  color: var(--tint);
+  letter-spacing: 0.1em;
+  margin-top: 0.25em;
+}
+.skillInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.53em;
+  padding-top: 0.84em;
+  margin: 0.95em 0 0.42em;
+  border-top: 1px solid #303654;
+  font-size: 0.91em;
+}
+.skillInfo em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 0.88em;
+  color: #c4cef9;
+  letter-spacing: 0.05em;
+  text-transform: none;
+}
+.skillInfo svg {
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--tint);
+}
+.spec p {
+  color: #c4cae5;
+  font-size: 0.9em;
+  text-transform: none;
+  line-height: 1.43;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+.spec .bonus {
+  font-size: 0.83em;
+  margin-top: auto;
+  padding-top: 0.9em;
+  color: #e2e3f8;
+}
+.spec strong {
+  font-size: 0.83em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-right: 0.3em;
+  color: var(--tint);
+}
+#hangar footer div {
+  display: flex;
+  align-items: center;
+  gap: 0.68em;
+  font-size: 0.89em;
+  letter-spacing: 0.04em;
+  color: #bdc2e4;
+  text-transform: none;
+}
+#hangar footer strong {
+  color: #fff;
+  text-transform: uppercase;
+  font-size: 0.81em;
+  letter-spacing: 0.09em;
+}
+#equip {
+  background: var(--chosen);
+  font: 900 0.86em Orbitron;
+  letter-spacing: 0.06em;
+  color: #08081a;
+  border-radius: 6px;
+  min-width: 16em;
+  height: 3.67em;
+}
+#equip:hover {
+  filter: brightness(1.14);
+}
+@media (max-width: 860px) {
+  #hangar[open] {
+    padding: 1.2em;
+    font-size: 13px;
+  }
+  #roster {
+    gap: 0.75em;
+  }
+  .spec {
+    padding: 0.95em;
+  }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  #actions button kbd {
+    display: none;
+  }
+  #actions button {
+    min-width: 7.7em;
+    min-height: 3.9em;
+    padding: 0.63em 0.72em;
+    font-size: 1em;
+  }
+}
+@media (max-width: 630px) {
+  #actions {
+    left: auto;
+    right: var(--edge);
+    transform: none;
+    bottom: max(var(--vert), env(safe-area-inset-bottom));
+  }
+  #actions button {
+    min-width: 6.32em;
+    min-height: 3.85em;
+    padding: 0.53em 0.65em;
+    font-size: 0.95em;
+  }
+  #power {
+    bottom: calc(var(--vert) + 5.4em);
+  }
+  #hangar[open] {
+    padding: 1.2em;
+    font-size: clamp(12px, 3.2vw, 15px);
+  }
+  #roster {
+    grid-template-columns: 1fr;
+    gap: 0.95em;
+    margin: 1.1em 0;
+  }
+  .fighter {
+    display: grid;
+    grid-template-columns: 33% 1fr;
+    align-items: stretch;
+  }
+  .portrait {
+    height: auto;
+    border-right: 1px solid #45456b;
+    border-bottom: 0;
+  }
+  .portrait i,
+  .portrait span {
+    top: 0.75em;
+    left: 0.72em;
+  }
+  .portrait span {
+    left: auto;
+    right: 0.66em;
+  }
+  .spec {
+    padding: 0.9em 1em;
+  }
+  .spec b {
+    font-size: 1.23em;
+  }
+  .spec small {
+    font-size: 0.81em;
+  }
+  .spec p {
+    font-size: 0.93em;
+    line-height: 1.21;
+  }
+  .skillInfo {
+    padding-top: 0.42em;
+    margin: 0.54em 0 0.28em;
+  }
+  .spec .bonus {
+    padding-top: 0.5em;
+    font-size: 0.87em;
+  }
+  #hangar footer div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2em;
+  }
+  #equip {
+    font-size: 0.8em;
+    min-width: 14.4em;
+    height: 4.4em;
+  }
+}
+@media (max-width: 365px) {
+  #actions button {
+    min-width: 5.5em;
+    font-size: 0.89em;
+  }
+  #actions button span {
+    gap: 0.27em;
+  }
+  #hangar[open] {
+    padding: 0.94em;
+    font-size: 11.6px;
+  }
+  #roster {
+    gap: 0.64em;
+  }
+  .spec {
+    padding: 0.74em;
+  }
+  .spec .bonus {
+    font-size: 0.83em;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #hangar[open] {
+    width: min(95vw, 890px);
+    font-size: clamp(10.5px, 2.9vh, 13px);
+    padding: 0.94em 1.3em;
+  }
+  #hangar h2 {
+    font-size: 1.48em;
+  }
+  #roster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0.78em 0;
+    gap: 0.85em;
+  }
+  .fighter {
+    display: flex;
+  }
+  .portrait {
+    height: 24vh;
+  }
+  .spec {
+    padding: 0.63em 0.82em;
+  }
+  .spec b {
+    font-size: 1.17em;
+  }
+  .skillInfo {
+    margin: 0.43em 0 0.31em;
+    padding-top: 0.39em;
+  }
+  .spec p {
+    line-height: 1.2;
+  }
+  .spec .bonus {
+    padding-top: 0.55em;
+  }
+  #equip {
+    height: 3.2em;
+  }
+  #pace {
+    margin: -0.25em 0 0.5em;
+  }
+  #pace button {
+    padding: 0.53em;
+  }
+  #jukebox #adaptive {
+    margin-bottom: 0.55em;
+  }
+  #jukebox {
+    font-size: clamp(10px, 3vh, 13px);
+  }
+}
+@media (max-height: 690px) and (orientation: portrait) {
+  #jukebox {
+    font-size: clamp(12px, 2.2vh, 14px);
+    padding: 1.55em;
+  }
+  #panel {
+    font-size: clamp(12px, 2.05vh, 14px);
+    padding: 1.4em;
+  }
+}
