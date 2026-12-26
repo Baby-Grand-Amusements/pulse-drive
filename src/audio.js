@@ -17,6 +17,7 @@ let muted = get('mute', '0') === '1',
   playing = false,
   loading = 0,
   beat = 0,
+  beatIndex = 0,
   thump = 0,
   bass = 0,
   high = 0,
@@ -315,8 +316,10 @@ function tempoOf(buffer) {
 function analyse(dt) {
   mixStep();
   const live = playing && source,
-    t = live ? (custom ? musicTime() % track.duration : musicTime()) : sceneTime;
-  beat = (((t - (live ? downbeat : 0)) * bpm) / 60 + 1e4) % 1;
+    t = live ? (custom ? musicTime() % track.duration : musicTime()) : sceneTime,
+    position = ((t - (live ? downbeat : 0)) * bpm) / 60 + 1e4;
+  beatIndex = floor(position);
+  beat = position % 1;
   thump = exp(-beat * 6.8);
   if (live) {
     analyser.getByteFrequencyData(levels);

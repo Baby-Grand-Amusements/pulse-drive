@@ -107,8 +107,11 @@ function lockWells(b) {
   }
   lockAttack(b, 'well', points);
 }
-function attackBeat(b, a) {
-  b.count++;
+function attackBeat(b, a, elapsed = 1) {
+  // Start at step zero after the entrance. After a stall, play only the
+  // current step and drop any lock whose final warning was skipped.
+  b.count = b.count < 0 ? 0 : b.count + elapsed;
+  if (elapsed > 1 && b.charge && !b.charge.active) b.charge = null;
   b.beatFlash = 1;
   const step = b.count % 8,
     hard = b.phase === 2;
@@ -217,7 +220,7 @@ function bossStep(b, dt, cross, a, clockStep = dt) {
   b.rot += dt * (b.phase === 1 ? 0.69 : 1.1);
   b.beatFlash = max(0, b.beatFlash - dt * 4);
   b.flare = max(0, b.flare - dt * 2.3);
-  if (cross && game.waveTime >= 1.25) attackBeat(b, a);
+  if (cross && game.waveTime >= 1.25) attackBeat(b, a, cross);
   if (b.charge && b.charge.kind !== 'well') {
     b.vx = b.vy = 0;
   } else {

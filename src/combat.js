@@ -17,6 +17,8 @@ function cleanInput() {
   mouse.held = false;
   leftStick = null;
   rightStick = null;
+  // Pause, drafts and the map picker can stop combat while the clock runs.
+  if (game) game.previousBeat = null;
 }
 function freshGame(practice = -1) {
   cleanInput();
@@ -53,7 +55,8 @@ function freshGame(practice = -1) {
     t: 0,
     shake: 0,
     damage: 0,
-    previousBeat: 1,
+    previousBeat: beatIndex - 1,
+    beatSource: source,
     hitDelay: 0,
     finished: 0,
     oldRecord: record,
@@ -556,8 +559,10 @@ function update(dt) {
     if (game.finished <= 0) endRun();
     return;
   }
-  const cross = beat < game.previousBeat;
-  game.previousBeat = beat;
+  const cross =
+    game.previousBeat === null || game.beatSource !== source ? 0 : max(0, beatIndex - game.previousBeat);
+  game.previousBeat = beatIndex;
+  game.beatSource = source;
   game.delay -= dt;
   game.hitDelay -= dt;
   if (!game.transition) game.chain -= dt;
