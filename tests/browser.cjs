@@ -195,7 +195,10 @@ async function titleMusic(page, blocked) {
   assert.equal(await label(), 'Pause music');
   await page.tap('#listen');
   await page.setViewportSize({ width: 844, height: 390 });
-  const title = await page.locator('h1').boundingBox();
+  // Resizing the viewport can finish before the game receives its resize event.
+  const logo = page.locator('#title.wide h1');
+  await logo.waitFor();
+  const title = await logo.boundingBox();
   const start = await page.locator('#start').boundingBox();
   assert.ok(
     title.x + title.width < start.x && start.height >= 44,
