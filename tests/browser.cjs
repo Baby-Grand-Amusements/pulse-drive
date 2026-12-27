@@ -89,6 +89,10 @@ async function exercise(page, touch) {
   await pause();
   if (touch) {
     assert.equal(await page.getAttribute('#singleTouch', 'aria-pressed'), 'true');
+    assert.ok(
+      await page.locator('#panel').evaluate((p) => p.scrollHeight <= p.clientHeight + 1),
+      'All pause actions should fit on a small phone'
+    );
     await page.tap('#twinTouch');
   } else {
     await page.click('#autoAim');
@@ -147,9 +151,50 @@ async function exercise(page, touch) {
   await mode('title');
 }
 
+async function mobileAudio(page) {
+  // Keep Chromium's real audio engine and simulate an OS interruption.
+  await page.addInitScript(() => {
+    window.AudioContext = class extends window.AudioContext {
+      constructor(...args) {
+        super(...args);
+        window.phoneAudio = this;
+      }
+    };
+  });
+  await page.goto(game);
+  await page.tap('#start');
+  await page.waitForFunction(() => window.phoneAudio?.currentTime > 0.1);
+  await page.evaluate(() => window.phoneAudio.suspend());
+  const frozen = await page.evaluate(() => window.phoneAudio.currentTime);
+  await page.touchscreen.tap(72, 570);
+  await page.waitForFunction((t) => window.phoneAudio.currentTime > t + 0.05, frozen, { timeout: 2500 });
+  await page.evaluate(() => window.phoneAudio.suspend());
+  await page.tap('#soundRetry');
+  await page.waitForFunction(() => window.phoneAudio.state === 'running');
+  await page.locator('#soundRetry').waitFor({ state: 'hidden' });
+  await page.tap('#pause');
+  await page.waitForFunction(() => window.phoneAudio.state === 'suspended');
+  await page.tap('#singleTouch');
+  assert.equal(await page.evaluate(() => window.phoneAudio.state), 'suspended');
+  await page.evaluate(() => {
+    window.phoneAudio.resume = function () {
+      delete this.resume;
+      return Promise.reject(new DOMException('Needs another tap', 'NotAllowedError'));
+    };
+  });
+  await page.tap('#accept');
+  await page.locator('#soundRetry').waitFor({ timeout: 2000 });
+  await page.tap('#soundRetry');
+  await page.waitForFunction(() => window.phoneAudio.state === 'running');
+}
+
 async function tabletControls(page) {
   await page.goto(game);
   await page.tap('#start');
+  const joystick = page.locator('#movePad');
+  assert.ok(await joystick.isVisible(), 'Show a movement stick before the first touch');
+  const origin = await joystick.boundingBox();
+  assert.ok(origin.x + origin.width < 410);
   const cdp = await page.context().newCDPSession(page);
   const drag = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
   await drag('touchStart', { id: 1, x: 110, y: 800 }, { id: 2, x: 690, y: 800 });
@@ -177,15 +222,34 @@ async function tabletControls(page) {
   await page.locator('#panel[open] #touchModes').waitFor();
   const bounds = await page.locator('#accept').boundingBox();
   assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 320, 'Resume must be visible in landscape');
+  assert.ok(
+    await page.locator('#panel').evaluate((p) => p.scrollHeight <= p.clientHeight + 1),
+    'All pause actions should fit in landscape'
+  );
+  await page.tap('#moveRight');
   await page.tap('#accept');
+  const right = await joystick.boundingBox();
+  assert.ok(right.x > 284);
+  assert.ok((await page.locator('#actions').boundingBox()).x < 284);
   await page.tap('#pulse');
   await page.locator('#pulse.cool').waitFor();
+  await page.reload();
+  await page.tap('#help');
+  assert.equal(await page.getAttribute('#moveRight', 'aria-pressed'), 'true');
+  await page.tap('#singleTouch');
+  await page.tap('#accept');
+  assert.ok((await joystick.boundingBox()).x > 284);
+  await page.tap('#pause');
+  await page.tap('#moveLeft');
+  await page.tap('#accept');
+  assert.ok((await joystick.boundingBox()).x < 284);
 }
 
 for (const [name, width, height, touch] of [
   ['keyboard', 1280, 720, false],
   ['touch', 320, 568, true],
   ['tablet', 820, 1180, true],
+  ['mobile audio', 390, 844, true],
 ]) {
   test('standalone game offline — ' + name, async (t) => {
     const browser = await chromium.launch();
@@ -206,7 +270,8 @@ for (const [name, width, height, touch] of [
         problems.push('External request: ' + url.slice(0, 200));
     });
     try {
-      if (name === 'tablet') await tabletControls(page);
+      if (name === 'mobile audio') await mobileAudio(page);
+      else if (name === 'tablet') await tabletControls(page);
       else await exercise(page, touch);
       assert.equal(problems.length, 0, 'Errors while playing offline');
     } catch (error) {

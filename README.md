@@ -28,12 +28,14 @@ For keyboard-only play, use **WASD** to fly and **IJKL** or the arrow keys to fi
 
 ### Phones and tablets
 
-Choose a layout in **How to play** or **Pause**. The sticks appear under your thumbs and follow long swipes. You can start a drag anywhere on the indicated side.
+In **How to play** or **Pause**, set **Move stick** to **Left** or **Right**. The game remembers your choice. Press or drag the cyan stick to steer, then lift your thumb to stop. You can also start a drag anywhere on that half of the screen.
 
-- **Twin sticks** lets you move on the left half and aim on the right. Lift your right thumb to let the ship aim for you.
+- **Twin sticks** lets you aim by dragging on the opposite side. Lift your aiming thumb to let the ship aim for you.
 - **One thumb** lets you steer from either side with automatic aim and fire.
 
-Tap the bottom-right buttons for your special move and Pulse. You can keep steering while you tap. After rotating the screen, start a new drag.
+The special move and Pulse buttons sit opposite the movement stick so you can keep steering while you tap. After rotating the screen, start a new drag.
+
+The speaker button toggles sound. If the browser interrupts playback, touch the arena or choose **Tap for sound** to restart audio. The game remembers mute separately.
 
 ### Controller
 

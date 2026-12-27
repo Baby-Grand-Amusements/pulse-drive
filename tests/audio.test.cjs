@@ -120,3 +120,47 @@ test('rapid pause and resume never suspend a starting audio clock', async () => 
     })()
   `);
 });
+
+test('starting playback on an interrupted mobile context requests a resume', async () => {
+  await pilot()(
+    device +
+      `
+    (async()=>{
+      ac.state='interrupted';
+      ac.resume=async()=>{ ac.state='running' };
+      await play(true);
+      assert.equal(ac.state,'running');
+      assert.ok(playing && source);
+    })()
+  `
+  );
+});
+
+test('request a media playback session only while music is audible', async () => {
+  await pilot()(
+    device +
+      `
+    (async()=>{
+      const session={type:'auto'};
+      globalThis.navigator={audioSession:session};
+      ac.state='running';
+      ac.suspend=async()=>{ac.state='suspended'};
+      ac.resume=async()=>{ac.state='running'};
+      setMute(true);
+      await play(true);
+      assert.equal(session.type,'auto');
+      setMute(false);
+      assert.equal(session.type,'playback');
+      await setAudioRunning(false);
+      assert.equal(session.type,'auto');
+      await setAudioRunning(true);
+      assert.equal(session.type,'playback');
+      setMute(true);
+      assert.equal(session.type,'auto');
+      setMute(false);
+      await play(false);
+      assert.equal(session.type,'auto');
+    })()
+  `
+  );
+});
