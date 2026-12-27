@@ -327,7 +327,9 @@ $('home').onclick = menu;
 $('accept').onclick = () => (which === 'pause' ? pause() : begin(which === 'over' ? game.practice : -1));
 panel.oncancel = (e) => {
   e.preventDefault();
-  goBack();
+  // Escape while choosing a name only leaves the name box.
+  if (document.activeElement.localName === 'score-entry') $('accept').focus({ preventScroll: true });
+  else goBack();
 };
 $('pulse').onpointerdown = (e) => {
   e.preventDefault();
@@ -414,8 +416,8 @@ document.addEventListener('keydown', (e) => {
   if (panel.open) {
     if (key === 'KeyP' && stopped && !e.repeat) pause();
     if (key === 'KeyM' && !e.repeat) setMute(!muted);
-    // Choosing a name or a period leaves nothing focused. Enter still means another run.
-    if (key === 'Enter' && which === 'over' && !e.repeat && document.activeElement === document.body)
+    // Choosing a name or a period leaves nothing focused, or the panel itself. Enter still means another run.
+    if (key === 'Enter' && which === 'over' && !e.repeat && [document.body, panel].includes(document.activeElement))
       $('accept').click();
     return;
   }
