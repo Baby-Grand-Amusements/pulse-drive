@@ -9,6 +9,90 @@ const panel = $('panel');
 const scores = ShwimpScores.create({ game: 'pulse-drive' }),
   scoreboard = document.querySelector('score-board');
 let flight = null;
+
+for (const kind of powerKinds) {
+  const timer = document.createElement('span');
+  timer.id = 'power-' + kind;
+  timer.style.setProperty('--tint', powers[kind].color);
+  timer.hidden = true;
+  $('power').appendChild(timer);
+}
+
+function showAimMode() {
+  document.body.classList.toggle('touch', touchUI);
+  for (const mode of aimModes) $(mode + 'Aim').setAttribute('aria-pressed', String(mode === aimMode));
+  $('twinTouch').setAttribute('aria-pressed', String(!oneThumb));
+  $('singleTouch').setAttribute('aria-pressed', String(oneThumb));
+  setText('moveTouch', oneThumb ? 'Drag anywhere' : 'Drag on the left');
+  setText('aimTouch', oneThumb ? 'Automatic' : 'Drag on the right');
+  const controls = {
+    free: 'Move the mouse',
+    trackpad: 'Glide on the trackpad',
+    auto: 'Automatic',
+  };
+  setText('aimHelp', controls[aimMode]);
+  const tips = {
+    free: 'Point to aim and fire without clicking.',
+    trackpad: 'Glide to aim. Rest for a moment to resume auto aim.',
+    auto: 'Target the nearest enemy. Hold left-click to aim.',
+  };
+  const touchTip = oneThumb
+    ? 'Drag anywhere to move. Your ship aims and fires for you.'
+    : 'Move on the left, aim on the right. Lift your aiming thumb for auto aim.';
+  setText('aimTip', touchUI ? touchTip : tips[aimMode] + ' Press Q to switch.');
+}
+function useLayout(touch) {
+  if (touch === touchUI) return;
+  touchUI = touch;
+  showAimMode();
+}
+function chooseAim(mode) {
+  aimMode = mode;
+  mouse.active = mouse.held = false;
+  save('aim', aimMode);
+  showAimMode();
+}
+function chooseTouch(single) {
+  oneThumb = single;
+  leftStick = rightStick = null;
+  save('touch', single ? 'single' : 'twin');
+  showAimMode();
+}
+for (const mode of aimModes) $(mode + 'Aim').onclick = () => chooseAim(mode);
+$('twinTouch').onclick = () => chooseTouch(false);
+$('singleTouch').onclick = () => chooseTouch(true);
+$('help').before($('aimOptions'));
+showAimMode();
+
+function pollPad() {
+  let device;
+  try {
+    device = navigator.getGamepads?.().find((pad) => pad && pad.mapping === 'standard');
+  } catch {
+    // Embedded games may have gamepad access disabled.
+    readPad(null);
+    return;
+  }
+  const pressed = readPad(device);
+  if (!pressed || game.finished || $('recipeBook').open || jukebox.open) return;
+  if (pressed & padButtons.pause) {
+    pause();
+    return;
+  }
+  if (stopped) return;
+  if (game.offer) {
+    if (pressed & padButtons.previous) focusUpgrade(true);
+    else if (pressed & padButtons.next) focusUpgrade(false);
+    else if (pressed & padButtons.confirm) {
+      const at = [...$('choices').children].indexOf(document.activeElement);
+      if (at >= 0) chooseUpgrade(at);
+      else focusUpgrade(false);
+    }
+    return;
+  }
+  if (pressed & padButtons.pulse) pulse();
+  if (pressed & padButtons.skill) useSkill();
+}
 function resize() {
   const ow = w,
     oh = h,
@@ -23,6 +107,10 @@ function resize() {
   c.lineCap = 'round';
   c.lineJoin = 'round';
   if (game && ow && oh) {
+    if (ow > oh !== w > h) {
+      leftStick = rightStick = null;
+      mouse.active = mouse.held = false;
+    }
     for (let obj of [player, ...enemies, ...pickups, ...shots, ...hostile]) {
       obj.x *= w / ow;
       obj.y *= h / oh;
@@ -117,6 +205,9 @@ function openPanel(kind) {
   const training = !help && game.practice >= 0;
   $('moreBosses').hidden = !training;
   $('guide').hidden = !help;
+  $('aimOptions').hidden = over;
+  if (help) $('manualControls').querySelector('h3').after($('aimOptions'));
+  else $('accept').before($('aimOptions'));
   $('swapShip').hidden = !over;
   if (help) {
     const hull = fleet[pilotId];
@@ -175,13 +266,16 @@ function openPanel(kind) {
   panel.scrollTop = 0;
   const reveal = () => {
     panel.classList.remove('later');
-    if (which === kind) $('accept').focus({ preventScroll: true });
+    // Focusing the bottom button scrolls the flight controls offscreen on iOS.
+    if (which === kind) $(help ? 'heading' : 'accept').focus({ preventScroll: true });
   };
   if (ranked) requestAnimationFrame(() => requestAnimationFrame(reveal));
   else reveal();
 }
 function hidePanel() {
   if (panel.open) panel.close();
+  $('aimOptions').hidden = false;
+  $('help').before($('aimOptions'));
   which = '';
   if (stopped) {
     resetCombatBeat();
@@ -413,7 +507,25 @@ document.addEventListener('keydown', (e) => {
     openMusic();
     return;
   }
+  if (key === 'KeyQ' && !e.repeat && (mode === 'title' || (mode === 'play' && !game.finished))) {
+    useLayout(false);
+    chooseAim(aimModes[(aimModes.indexOf(aimMode) + 1) % aimModes.length]);
+    if (!panel.open) {
+      const hints = {
+        free: 'Mouse · Point to aim',
+        trackpad: 'Trackpad · Glide to aim, rest for auto aim',
+        auto: 'Auto aim · Hold click to aim',
+      };
+      note(hints[aimMode]);
+    }
+    return;
+  }
   if (panel.open) {
+    if (which === 'help' && document.activeElement === $('heading') && key === 'Enter' && !e.repeat) {
+      e.preventDefault();
+      begin();
+      return;
+    }
     if (key === 'KeyP' && stopped && !e.repeat) pause();
     if (key === 'KeyM' && !e.repeat) setMute(!muted);
     // Choosing a name or a period leaves nothing focused, or the panel itself. Enter still means another run.
@@ -462,6 +574,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (mode === 'play' && !game.finished) {
+    useLayout(false);
     if (key === 'ShiftLeft' || key === 'ShiftRight') {
       e.preventDefault();
       useSkill();
@@ -471,6 +584,7 @@ document.addEventListener('keydown', (e) => {
       pause();
       return;
     }
+    if (key.startsWith('Arrow') || /^Key[IJKL]$/.test(key)) mouse.active = false;
     if (key === 'Space') pulse();
     keys.add(key);
   }
@@ -490,7 +604,15 @@ function steer(e) {
   drive.y = clamp(e.clientY / h);
 }
 window.addEventListener('pointermove', wake, { passive: true });
-window.addEventListener('pointerdown', wake, { passive: true });
+window.addEventListener(
+  'pointerdown',
+  (e) => {
+    wake();
+    // An iPad or a convertible can alternate between touch and a pointing device.
+    if (!panel.open && !$('aimOptions').contains(e.target)) useLayout(e.pointerType !== 'mouse');
+  },
+  { passive: true, capture: true }
+);
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onpointerdown = (e) => {
   if (onRoad() && e.button === 0 && drive.finger === null) {
@@ -501,7 +623,7 @@ canvas.onpointerdown = (e) => {
     showThrottle();
     return;
   }
-  if (mode !== 'play' || stopped || game.finished) return;
+  if (mode !== 'play' || stopped || game.offer || game.finished) return;
   e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
   if (e.pointerType === 'mouse') {
@@ -509,13 +631,11 @@ canvas.onpointerdown = (e) => {
       pulse();
       return;
     }
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
+    if (e.button !== 0) return;
     mouse.held = true;
+    pointMouse(e.clientX, e.clientY);
   } else {
-    const stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
-    if (e.clientX < w / 2) leftStick = stick;
-    else rightStick = stick;
+    startStick(e.pointerId, e.clientX, e.clientY);
   }
 };
 canvas.onpointermove = (e) => {
@@ -523,15 +643,14 @@ canvas.onpointermove = (e) => {
     steer(e);
     return;
   }
+  if (mode !== 'play' || stopped || game.offer || game.finished) return;
   if (e.pointerType === 'mouse') {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-  }
-  for (let s of [leftStick, rightStick])
-    if (s && e.pointerId === s.id) {
-      s.dx = e.clientX - s.x;
-      s.dy = e.clientY - s.y;
-    }
+    useLayout(false);
+    pointMouse(e.clientX, e.clientY);
+  } else slideStick(e.pointerId, e.clientX, e.clientY);
+};
+canvas.onpointerleave = (e) => {
+  if (e.pointerType === 'mouse' && !mouse.held) mouse.active = false;
 };
 canvas.onlostpointercapture =
   canvas.onpointerup =
@@ -542,9 +661,12 @@ canvas.onlostpointercapture =
         drive.x = drive.y = 0.5;
         showThrottle();
       }
-      if (e.pointerType === 'mouse') mouse.held = false;
-      if (e.pointerId === leftStick?.id) leftStick = null;
-      if (e.pointerId === rightStick?.id) rightStick = null;
+      if (e.pointerType === 'mouse') {
+        mouse.held = false;
+        const outside = e.clientX < 0 || e.clientX >= w || e.clientY < 0 || e.clientY >= h;
+        if (aimMode === 'auto' || outside || e.type === 'pointercancel') mouse.active = false;
+      }
+      releaseStick(e.pointerId);
     };
 function render(time) {
   requestAnimationFrame(render);
@@ -563,6 +685,8 @@ function render(time) {
     renderStudio(dt);
     return;
   }
+  if (mode === 'play') pollPad();
+  canvas.classList.toggle('tracking', mouse.active && !game?.finished);
   if (stopped || mode === 'over') {
     if (needsRedraw) {
       c.drawImage(sky, 0, 0, w, h);
