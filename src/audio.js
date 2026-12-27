@@ -14,6 +14,7 @@ let ac,
   bpm = 150,
   downbeat = 0.36;
 let muted = get('mute', '0') === '1',
+  titleMusicPending = true,
   playing = false,
   loading = 0,
   beatPosition = 0,
@@ -72,10 +73,27 @@ function setAudioRunning(running, gesture = false) {
   audioTransition = pending;
   return audioTransition;
 }
-function initAudio() {
+// Let the browser start a permitted context. If it stays suspended, wait
+// for a gesture before claiming the playback session or decoding the mix.
+function startTitleMusic(gesture = false) {
+  if (!titleMusicPending || mode !== 'title' || muted || document.hidden) return;
+  if (!gesture) {
+    try {
+      initAudio(false);
+    } catch {
+      return;
+    }
+    if (ac.state !== 'running') return;
+  }
+  play(true);
+}
+function initAudio(resume = true) {
   if (!ac) {
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    ac.onstatechange = showAudioRetry;
+    ac.onstatechange = () => {
+      showAudioRetry();
+      if (ac.state === 'running' && titleMusicPending) startTitleMusic();
+    };
     master = ac.createGain();
     master.gain.value = muted ? 0 : 0.82;
     master.connect(ac.destination);
@@ -95,7 +113,7 @@ function initAudio() {
     const ar = noise.getChannelData(0);
     for (let i = 0; i < ar.length; i++) ar[i] = rand(-1, 1);
   }
-  if (audioBlocked() && !stopped) setAudioRunning(true);
+  if (resume && audioBlocked() && !stopped) setAudioRunning(true);
 }
 // All four recordings are synchronized on a common 150 BPM clock. The gains
 // compensate for the measured loudness, leaving a small lift at each level.
@@ -152,7 +170,7 @@ function updateAudioUI() {
   icon('listen', playing ? 'pause' : 'play', playing ? 'Pause music' : 'Play music');
   $('resetTrack').hidden = !custom;
   setText('track', songName());
-  setText('tempo', (custom ? '≈ ' : '') + bpm + ' BPM');
+  setText('tempo', titleMusicPending && !muted ? 'Tap for music' : (custom ? '≈ ' : '') + bpm + ' BPM');
   setText('mixLabel', choice === -1 ? 'Streak mix' : 'Tracks');
   $('info').title = 'Choose soundtrack · ' + songName();
   for (const row of document.querySelectorAll('[data-track]'))
@@ -209,13 +227,14 @@ function runTrack() {
   });
 }
 async function play(on) {
+  titleMusicPending = false;
   if (!on) halt();
   playing = on;
   syncPlaybackSession();
-  if (on) initAudio();
-  updateAudioUI();
-  if (!on) return;
   try {
+    if (on) initAudio();
+    updateAudioUI();
+    if (!on) return;
     if (!track) {
       const first = await builtin(0);
       if (!track) track = first;

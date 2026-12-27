@@ -21,6 +21,7 @@ for (const kind of powerKinds) {
 function showAimMode() {
   document.body.classList.toggle('touch', touchUI);
   document.body.classList.toggle('moveRight', moveRight);
+  document.body.classList.toggle('oneThumb', oneThumb);
   $('moveLeft').setAttribute('aria-pressed', String(!moveRight));
   $('moveRight').setAttribute('aria-pressed', String(moveRight));
   for (const mode of aimModes) $(mode + 'Aim').setAttribute('aria-pressed', String(mode === aimMode));
@@ -107,12 +108,15 @@ function pollPad() {
   if (pressed & padButtons.skill) useSkill();
 }
 function resize() {
+  if (!innerWidth || !innerHeight) return;
   const ow = w,
     oh = h,
     oldU = U;
   w = innerWidth;
   h = innerHeight;
-  $('movePad').style.setProperty('--reach', stickRadius() + 'px');
+  wideTitle = h <= 570 && w / h >= 1.4;
+  $('title').classList.toggle('wide', wideTitle);
+  $('hud').style.setProperty('--reach', stickRadius() + 'px');
   U = clamp(min(w / 1260, h / 780), 0.62, 1.95);
   dpr = min(window.devicePixelRatio || 1, 2, 2400 / w);
   canvas.width = Math.round(w * dpr);
@@ -368,8 +372,14 @@ $('soundRetry').onclick = retryAudio;
 // A touch is a user activation on release. Recover before the next frame,
 // without resuming a paused game or changing the player's mute preference.
 canvas.addEventListener('pointerup', retryAudio);
+// The transport buttons already start, pause or mute music on click.
+document.addEventListener('pointerup', (e) => {
+  if (titleMusicPending && e.isPrimary && e.button === 0 && !e.target.closest('#listen, #mute, #start, #viz'))
+    startTitleMusic(true);
+});
 $('mute').onclick = () => {
   setMute(!muted);
+  if (!muted) startTitleMusic(true);
 };
 $('start').onclick = () => begin();
 $('viz').onclick = startViz;
@@ -455,6 +465,7 @@ window.addEventListener('blur', () => {
   if (!studio.open && mode === 'play' && !stopped && !game.finished) pause();
 });
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) startTitleMusic();
   if (document.hidden && !studio.open && mode === 'play' && !stopped && !game.finished) pause();
 });
 document.addEventListener('fullscreenchange', showFullState);
@@ -463,6 +474,8 @@ document.addEventListener('keydown', (e) => {
   const key = e.code;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   wake();
+  if (titleMusicPending && !e.repeat && key !== 'KeyM' && !e.target.closest('#listen, #mute'))
+    startTitleMusic(true);
   if ($('bossRoom').open) {
     bossRoomKeys(e);
     return;
@@ -656,11 +669,9 @@ canvas.onpointerdown = (e) => {
     mouse.held = true;
     pointMouse(e.clientX, e.clientY);
   } else {
-    const padBox = $('movePad').getBoundingClientRect();
-    startStick(e.pointerId, e.clientX, e.clientY, {
-      x: padBox.left + padBox.width / 2,
-      y: padBox.top + padBox.height / 2,
-    });
+    const box = $(moveSideAt(e.clientX) ? 'movePad' : 'aimPad').getBoundingClientRect();
+    const center = box.width ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null;
+    startStick(e.pointerId, e.clientX, e.clientY, center);
   }
 };
 canvas.onpointermove = (e) => {
@@ -693,6 +704,10 @@ canvas.onlostpointercapture =
       }
       releaseStick(e.pointerId);
     };
+function syncStick(name, stick) {
+  $(name + 'Cap').style.transform = stick ? `translate(${stick.dx}px, ${stick.dy}px)` : '';
+  $(name + 'Pad').classList.toggle('engaged', !!stick);
+}
 function render(time) {
   requestAnimationFrame(render);
   const dt = clamp((time - lastFrame) / 1000, 0, 0.08);
@@ -712,8 +727,8 @@ function render(time) {
   }
   if (mode === 'play') pollPad();
   if (mode === 'play' && touchUI) {
-    $('moveCap').style.transform = moveStick ? `translate(${moveStick.dx}px, ${moveStick.dy}px)` : '';
-    $('movePad').classList.toggle('engaged', !!moveStick);
+    syncStick('move', moveStick);
+    syncStick('aim', aimStick);
   }
   canvas.classList.toggle('tracking', mouse.active && !game?.finished);
   if (stopped || mode === 'over') {
@@ -762,3 +777,5 @@ setText('best', num(record));
 updateAudioUI();
 analyse(0.08);
 requestAnimationFrame(render);
+// The standalone build appends the embedded songs after the UI code.
+queueMicrotask(startTitleMusic);

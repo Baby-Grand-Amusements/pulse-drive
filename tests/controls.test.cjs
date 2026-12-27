@@ -209,6 +209,26 @@ test('pressing the movement ring immediately steers relative to its fixed center
   `);
 });
 
+test('a press on the landscape aim ring fires immediately while strafing either way', () => {
+  pilot()(`
+    w=844;h=390;player.x=w/2;player.y=h/2;
+    for(const right of [false,true]){
+      moveRight=right;
+      const move={x:right?704:140,y:235},aim={x:w-move.x,y:235};
+      startStick(1,move.x+(right?-36:36),235,move);
+      startStick(2,aim.x,205,aim);
+      player.fire=0;
+      moveShip(.02);
+      assert.equal(player.a,-PI/2);
+      assert.ok(shots.at(-1).vy<0);
+      assert.ok(right?player.vx<0:player.vx>0);
+      releaseStick(2);
+      assert.deepEqual(aimDirection(player),[0,0]);
+      releaseStick(1);
+    }
+  `);
+});
+
 test('a right-side movement stick also mirrors aim and dash without swapping active touches', () => {
   pilot()(`
     moveRight=true;

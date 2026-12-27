@@ -63,7 +63,7 @@
  <div id="hud" class="playOnly">
   <div class="corner top left" id="scorebox"><div class="tag">Score <span id="combo"></span></div><div class="digits" id="score"></div><div id="ships"></div></div>
   <div class="top" id="stage"><div class="tag" id="wave"></div><div id="boss" hidden><div id="bossLife"><i></i></div><div id="bossBeat"><span></span><span></span><span></span><span></span><b></b></div></div></div>
-  <div id="movePad" aria-hidden="true">
+  <div class="thumbPad" id="movePad" aria-hidden="true">
    <svg viewBox="0 0 120 120">
     <circle cx="60" cy="60" r="58" opacity=".75"/>
     <circle cx="60" cy="60" r="53" stroke-dasharray="1 5" opacity=".56"/>
@@ -72,6 +72,16 @@
    </svg>
    <i id="moveCap"></i>
    <b>Move</b>
+  </div>
+  <div class="thumbPad" id="aimPad" aria-hidden="true">
+   <svg viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="58" opacity=".75"/>
+    <circle cx="60" cy="60" r="53" stroke-dasharray="1 5" opacity=".56"/>
+    <circle cx="60" cy="60" r="34" opacity=".55"/>
+    <path d="M60 12v20m0 56v20M12 60h20m56 0h20" stroke-width="3"/>
+   </svg>
+   <i id="aimCap"></i>
+   <b>Aim</b>
   </div>
   <div id="actions">
   <button id="skill"><span><svg><use id="skillIcon" href="#i-dash"/></svg><b id="skillName">Dash</b><kbd id="skillKey">Shift</kbd></span><i></i></button>
