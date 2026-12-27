@@ -328,6 +328,27 @@ body.touch.moveRight #heatHud {
   right: max(var(--edge), env(safe-area-inset-right));
   left: auto;
 }
+/* Wrap pickup timers between the streak meter and abilities, below both sticks. */
+@media (orientation: landscape) {
+  body.touch #actions button {
+    min-width: clamp(76px, 14vw, 106px);
+  }
+  body.touch #hud #power {
+    --abilities: calc(2 * clamp(76px, 14vw, 106px) + 18px);
+    --meter: 13em;
+    left: calc(max(var(--edge), env(safe-area-inset-left)) + var(--meter));
+    right: calc(max(var(--edge), env(safe-area-inset-right)) + var(--abilities));
+    bottom: max(var(--vert), env(safe-area-inset-bottom));
+    display: flex;
+    flex-wrap: wrap-reverse;
+    justify-content: center;
+    font-size: clamp(9px, 0.9em, 14px);
+  }
+  body.touch.moveRight #hud #power {
+    left: calc(max(var(--edge), env(safe-area-inset-left)) + var(--abilities));
+    right: calc(max(var(--edge), env(safe-area-inset-right)) + var(--meter));
+  }
+}
 @media (max-width: 630px) {
   #actions {
     left: auto;
