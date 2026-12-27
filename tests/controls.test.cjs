@@ -55,8 +55,8 @@ test('automatic targeting ignores hover and keeps deliberate aim overrides', () 
     moveShip(.01);
     assert.equal(player.a,-PI/2);
     cleanInput();
-    rightStick={dx:25,dy:25};
-    leftStick={dx:-40,dy:0};
+    aimStick={dx:25,dy:25};
+    moveStick={dx:-40,dy:0};
     moveShip(.01);
     assert.equal(player.a,PI/4);
     assert.ok(player.x<w/2);
@@ -156,13 +156,13 @@ test('two thumbs stay independent across the midpoint and reverse after a long s
     assert.ok(player.vx>0);
     assert.equal(player.a,-PI/2);
     startStick(9,30,100);
-    assert.equal(leftStick.id,7);
+    assert.equal(moveStick.id,7);
     releaseStick(9);
     slideStick(7,w-70-2*stickRadius(),200);
     assert.deepEqual(moveDirection(),[-1,0]);
     releaseStick(8);
     assert.deepEqual(aimDirection(player),[0,0]);
-    assert.equal(leftStick.id,7);
+    assert.equal(moveStick.id,7);
     releaseStick(7);
     assert.deepEqual(moveDirection(),[0,0]);
   `);
@@ -180,7 +180,7 @@ test('one thumb can steer on either side with automatic aim and independent abil
       assert.ok(player.vx>0);
       assert.equal(player.manual,false);
       assert.ok(sin(player.a)>.95);
-      assert.equal(rightStick,null);
+      assert.equal(aimStick,null);
       releaseStick(1);
     }
     startStick(2,w-50,200);
@@ -189,6 +189,41 @@ test('one thumb can steer on either side with automatic aim and independent abil
     useSkill();
     assert.ok(player.x<before);
     cleanInput();
-    assert.equal(leftStick,null);
+    assert.equal(moveStick,null);
+  `);
+});
+
+test('pressing the movement ring immediately steers relative to its fixed center', () => {
+  pilot()(`
+    const base={x:120,y:540};
+    startStick(1,120,500,base);
+    assert.ok(moveDirection()[1]<-.5);
+    slideStick(1,320,540);
+    assert.deepEqual(moveDirection(),[1,0]);
+    slideStick(1,120,540);
+    assert.deepEqual(moveDirection(),[0,0]);
+    slideStick(1,85,540);
+    assert.ok(moveDirection()[0]<-.5);
+    releaseStick(1);
+    assert.deepEqual(moveDirection(),[0,0]);
+  `);
+});
+
+test('a right-side movement stick also mirrors aim and dash without swapping active touches', () => {
+  pilot()(`
+    moveRight=true;
+    startStick(5,1100,540);
+    startStick(6,140,540);
+    slideStick(5,1040,540);
+    slideStick(6,140,470);
+    moveShip(.02);
+    assert.ok(player.vx<0);
+    assert.equal(player.a,-PI/2);
+    const before=player.x;
+    useSkill();
+    assert.ok(player.x<before);
+    releaseStick(6);
+    assert.deepEqual(aimDirection(player),[0,0]);
+    assert.deepEqual(moveDirection(),[-1,0]);
   `);
 });

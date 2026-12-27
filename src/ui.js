@@ -20,11 +20,16 @@ for (const kind of powerKinds) {
 
 function showAimMode() {
   document.body.classList.toggle('touch', touchUI);
+  document.body.classList.toggle('moveRight', moveRight);
+  $('moveLeft').setAttribute('aria-pressed', String(!moveRight));
+  $('moveRight').setAttribute('aria-pressed', String(moveRight));
   for (const mode of aimModes) $(mode + 'Aim').setAttribute('aria-pressed', String(mode === aimMode));
   $('twinTouch').setAttribute('aria-pressed', String(!oneThumb));
   $('singleTouch').setAttribute('aria-pressed', String(oneThumb));
-  setText('moveTouch', oneThumb ? 'Drag anywhere' : 'Drag on the left');
-  setText('aimTouch', oneThumb ? 'Automatic' : 'Drag on the right');
+  const moveSide = moveRight ? 'right' : 'left';
+  const aimSide = moveRight ? 'left' : 'right';
+  setText('moveTouch', oneThumb ? 'Drag anywhere' : 'Use the ' + moveSide + ' stick');
+  setText('aimTouch', oneThumb ? 'Automatic' : 'Drag on the ' + aimSide);
   const controls = {
     free: 'Move the mouse',
     trackpad: 'Glide on the trackpad',
@@ -38,7 +43,7 @@ function showAimMode() {
   };
   const touchTip = oneThumb
     ? 'Drag anywhere to move. Your ship aims and fires for you.'
-    : 'Move on the left, aim on the right. Lift your aiming thumb for auto aim.';
+    : 'Steer with the cyan stick. Drag on the ' + aimSide + ' to aim. Lift to auto aim.';
   setText('aimTip', touchUI ? touchTip : tips[aimMode] + ' Press Q to switch.');
 }
 function useLayout(touch) {
@@ -54,10 +59,18 @@ function chooseAim(mode) {
 }
 function chooseTouch(single) {
   oneThumb = single;
-  leftStick = rightStick = null;
+  moveStick = aimStick = null;
   save('touch', single ? 'single' : 'twin');
   showAimMode();
 }
+function chooseMoveSide(right) {
+  moveRight = right;
+  moveStick = aimStick = null;
+  save('moveSide', right ? 'right' : 'left');
+  showAimMode();
+}
+$('moveLeft').onclick = () => chooseMoveSide(false);
+$('moveRight').onclick = () => chooseMoveSide(true);
 for (const mode of aimModes) $(mode + 'Aim').onclick = () => chooseAim(mode);
 $('twinTouch').onclick = () => chooseTouch(false);
 $('singleTouch').onclick = () => chooseTouch(true);
@@ -99,6 +112,7 @@ function resize() {
     oldU = U;
   w = innerWidth;
   h = innerHeight;
+  $('movePad').style.setProperty('--reach', stickRadius() + 'px');
   U = clamp(min(w / 1260, h / 780), 0.62, 1.95);
   dpr = min(window.devicePixelRatio || 1, 2, 2400 / w);
   canvas.width = Math.round(w * dpr);
@@ -108,7 +122,7 @@ function resize() {
   c.lineJoin = 'round';
   if (game && ow && oh) {
     if (ow > oh !== w > h) {
-      leftStick = rightStick = null;
+      moveStick = aimStick = null;
       mouse.active = mouse.held = false;
     }
     for (let obj of [player, ...enemies, ...pickups, ...shots, ...hostile]) {
@@ -163,7 +177,6 @@ function menu() {
 }
 function begin(practice = -1) {
   hidePanel();
-  initAudio();
   uiMode('play');
   freshGame(practice);
   flight = practice < 0 ? scores.start() : null;
@@ -351,8 +364,11 @@ $('full').hidden = !(
 );
 $('full').onclick = full;
 $('pause').onclick = pause;
+$('soundRetry').onclick = retryAudio;
+// A touch is a user activation on release. Recover before the next frame,
+// without resuming a paused game or changing the player's mute preference.
+canvas.addEventListener('pointerup', retryAudio);
 $('mute').onclick = () => {
-  if (!stopped) initAudio();
   setMute(!muted);
 };
 $('start').onclick = () => begin();
@@ -529,7 +545,12 @@ document.addEventListener('keydown', (e) => {
     if (key === 'KeyP' && stopped && !e.repeat) pause();
     if (key === 'KeyM' && !e.repeat) setMute(!muted);
     // Choosing a name or a period leaves nothing focused, or the panel itself. Enter still means another run.
-    if (key === 'Enter' && which === 'over' && !e.repeat && [document.body, panel].includes(document.activeElement))
+    if (
+      key === 'Enter' &&
+      which === 'over' &&
+      !e.repeat &&
+      [document.body, panel].includes(document.activeElement)
+    )
       $('accept').click();
     return;
   }
@@ -635,7 +656,11 @@ canvas.onpointerdown = (e) => {
     mouse.held = true;
     pointMouse(e.clientX, e.clientY);
   } else {
-    startStick(e.pointerId, e.clientX, e.clientY);
+    const padBox = $('movePad').getBoundingClientRect();
+    startStick(e.pointerId, e.clientX, e.clientY, {
+      x: padBox.left + padBox.width / 2,
+      y: padBox.top + padBox.height / 2,
+    });
   }
 };
 canvas.onpointermove = (e) => {
@@ -686,6 +711,10 @@ function render(time) {
     return;
   }
   if (mode === 'play') pollPad();
+  if (mode === 'play' && touchUI) {
+    $('moveCap').style.transform = moveStick ? `translate(${moveStick.dx}px, ${moveStick.dy}px)` : '';
+    $('movePad').classList.toggle('engaged', !!moveStick);
+  }
   canvas.classList.toggle('tracking', mouse.active && !game?.finished);
   if (stopped || mode === 'over') {
     if (needsRedraw) {

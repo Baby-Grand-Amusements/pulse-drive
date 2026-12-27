@@ -63,6 +63,16 @@
  <div id="hud" class="playOnly">
   <div class="corner top left" id="scorebox"><div class="tag">Score <span id="combo"></span></div><div class="digits" id="score"></div><div id="ships"></div></div>
   <div class="top" id="stage"><div class="tag" id="wave"></div><div id="boss" hidden><div id="bossLife"><i></i></div><div id="bossBeat"><span></span><span></span><span></span><span></span><b></b></div></div></div>
+  <div id="movePad" aria-hidden="true">
+   <svg viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="58" opacity=".75"/>
+    <circle cx="60" cy="60" r="53" stroke-dasharray="1 5" opacity=".56"/>
+    <circle cx="60" cy="60" r="34" opacity=".35"/>
+    <path d="M53 17l7-5 7 5M53 103l7 5 7-5M17 53l-5 7 5 7M103 53l5 7-5 7" stroke-width="3"/>
+   </svg>
+   <i id="moveCap"></i>
+   <b>Move</b>
+  </div>
   <div id="actions">
   <button id="skill"><span><svg><use id="skillIcon" href="#i-dash"/></svg><b id="skillName">Dash</b><kbd id="skillKey">Shift</kbd></span><i></i></button>
   <button id="pulse" title="Pulse blast (Space or right-click)"><span><svg><use href="#i-wave"/></svg>Pulse <kbd>Space</kbd></span><i></i></button>
@@ -88,6 +98,7 @@
  <button id="back" class="flat corner left top vizOnly"><svg class="flip"><use href="#i-next"/></svg>Back</button>
  <div id="presets" class="corner right bottom vizOnly"><button class="square" id="prev" aria-label="Previous visualizer"><svg class="flip"><use href="#i-next"/></svg></button><button id="preset" aria-label="Choose a visual" title="Choose a visual (B)"></button><button class="square" id="next" aria-label="Next visualizer"><svg><use href="#i-next"/></svg></button></div>
  <div id="toast" role="status"></div>
+ <button id="soundRetry" hidden><svg><use href="#i-audio"/></svg>Tap for sound</button>
 </main>
 <dialog id="panel" aria-labelledby="heading">
  <button class="square" aria-label="Close" id="close"><svg><use href="#i-close"/></svg></button>
@@ -141,6 +152,11 @@
   <div id="touchModes" class="mobile modes" role="group" aria-label="Touch controls">
    <button id="twinTouch" aria-describedby="aimTip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="4.5"/><circle cx="18" cy="12" r="4.5"/><path d="M6 12h.1M18 12h.1"/></svg>Twin sticks</button>
    <button id="singleTouch" aria-describedby="aimTip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>One thumb</button>
+  </div>
+  <div id="moveSide" class="mobile modes" role="group" aria-label="Movement stick side">
+   <span>Move stick</span>
+   <button id="moveLeft"><svg class="flip" aria-hidden="true"><use href="#i-next"/></svg>Left</button>
+   <button id="moveRight">Right<svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
   <div id="aimTip" aria-live="polite"></div>
  </div>

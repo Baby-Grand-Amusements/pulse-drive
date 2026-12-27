@@ -6,9 +6,10 @@ const aimModes = ['free', 'trackpad', 'auto'];
 let aimMode = get('aim', 'free');
 if (!aimModes.includes(aimMode)) aimMode = 'free';
 let oneThumb = get('touch', 'twin') === 'single';
+let moveRight = get('moveSide', 'left') === 'right';
 let touchUI = matchMedia('(pointer: coarse)').matches;
-let leftStick = null,
-  rightStick = null;
+let moveStick = null,
+  aimStick = null;
 const pad = { x: 0, y: 0, ax: 0, ay: 0, buttons: 0 };
 // Standard Gamepad API button indices, packed into one mask for edge detection.
 const padButtons = {
@@ -23,7 +24,7 @@ const padButtons = {
 function cleanInput() {
   keys.clear();
   mouse.held = mouse.active = false;
-  leftStick = rightStick = null;
+  moveStick = aimStick = null;
   pad.x = pad.y = pad.ax = pad.ay = 0;
 }
 
@@ -39,17 +40,21 @@ function stickRadius() {
   return clamp(min(w, h) * 0.09, 36, 54);
 }
 
-function startStick(id, x, y) {
-  const move = oneThumb || x < w / 2;
-  if (move ? leftStick : rightStick) return;
-  const stick = { id, x, y, dx: 0, dy: 0 };
-  if (move) leftStick = stick;
-  else rightStick = stick;
+function startStick(id, x, y, center) {
+  const move = oneThumb || x >= w / 2 === moveRight;
+  if (move ? moveStick : aimStick) return;
+  // The ring has a fixed origin. A drag elsewhere can still start under
+  // the thumb, including anywhere in the arena in one-thumb mode.
+  const fixed = move && center && hypot(x - center.x, y - center.y) <= stickRadius() * 1.5;
+  const stick = { id, x: fixed ? center.x : x, y: fixed ? center.y : y, dx: 0, dy: 0, fixed };
+  if (move) moveStick = stick;
+  else aimStick = stick;
+  if (fixed) slideStick(id, x, y);
   mouse.active = false;
 }
 
 function slideStick(id, x, y) {
-  const stick = [leftStick, rightStick].find((s) => s?.id === id);
+  const stick = [moveStick, aimStick].find((s) => s?.id === id);
   if (!stick) return;
   const dx = x - stick.x,
     dy = y - stick.y;
@@ -57,20 +62,21 @@ function slideStick(id, x, y) {
   const scale = reach / max(reach, hypot(dx, dy));
   stick.dx = dx * scale;
   stick.dy = dy * scale;
+  if (stick.fixed) return;
   // Carry the base along on a long swipe, so reversing needs only one radius.
   stick.x = x - stick.dx;
   stick.y = y - stick.dy;
 }
 
 function releaseStick(id) {
-  if (leftStick?.id === id) leftStick = null;
-  if (rightStick?.id === id) rightStick = null;
+  if (moveStick?.id === id) moveStick = null;
+  if (aimStick?.id === id) aimStick = null;
 }
 
 function moveDirection() {
-  if (leftStick) {
+  if (moveStick) {
     const r = stickRadius();
-    return stickVector(leftStick.dx / r, leftStick.dy / r, 0.12);
+    return stickVector(moveStick.dx / r, moveStick.dy / r, 0.12);
   }
   const x = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
   const y = Number(keys.has('KeyS')) - Number(keys.has('KeyW'));
@@ -85,8 +91,8 @@ function aimDirection(p) {
     Number(keys.has('ArrowLeft') || keys.has('KeyJ'));
   const y =
     Number(keys.has('ArrowDown') || keys.has('KeyK')) - Number(keys.has('ArrowUp') || keys.has('KeyI'));
-  if (rightStick && hypot(rightStick.dx, rightStick.dy) > stickRadius() * 0.12)
-    return [rightStick.dx, rightStick.dy];
+  if (aimStick && hypot(aimStick.dx, aimStick.dy) > stickRadius() * 0.12)
+    return [aimStick.dx, aimStick.dy];
   if (pad.ax || pad.ay) return [pad.ax, pad.ay];
   if (x || y) return [x, y];
   if (mouse.active) return [mouse.x - p.x, mouse.y - p.y];
@@ -129,42 +135,41 @@ function drawAim(p, color) {
 }
 
 function flightHint() {
-  if (touchUI) return oneThumb ? 'DRAG ANYWHERE  •  AUTO AIM' : 'LEFT SIDE TO MOVE  •  RIGHT TO AIM';
+  if (touchUI) {
+    if (oneThumb) return 'DRAG ANYWHERE  •  AUTO AIM';
+    return moveRight ? 'RIGHT STICK TO MOVE  •  LEFT TO AIM' : 'LEFT STICK TO MOVE  •  RIGHT TO AIM';
+  }
   const aim = { free: 'MOUSE TO AIM', trackpad: 'GLIDE TO AIM', auto: 'AUTO AIM' };
   return 'WASD TO MOVE  •  ' + aim[aimMode] + '  •  Q TO SWITCH';
 }
 
-function drawSticks() {
+function drawAimStick() {
+  if (oneThumb || (!aimStick && (game.t > 4 || game.practice >= 0 || game.finished))) return;
   const radius = stickRadius();
-  const inset = min(w * 0.23, 144);
-  const bottom = min(h * 0.39, max(152, h * 0.23));
-  function drawStick(stick, aim) {
-    const tint = aim ? '#ff86cf' : ice;
-    if (!stick && (!touchUI || game.t > 4 || game.practice >= 0 || game.finished)) return;
-    c.save();
-    if (stick) {
-      c.translate(stick.x, stick.y);
-      circle(0, 0, radius + 5, '#06092559', tint + 'aa', 1.5);
-      path([0, 0, stick.dx, stick.dy], null, tint + '77', 3);
-      circle(stick.dx, stick.dy, radius * 0.42, tint + '99', tint, 2);
-    } else {
-      // A short cue, not a fixed hit target. The stick starts at first contact.
-      c.globalAlpha = 0.84 * clamp(4 - game.t);
-      c.translate(aim ? w - inset : inset, h - bottom);
-      c.setLineDash([4, 5]);
-      circle(0, 0, radius, '#070627a6', tint + 'cc', 1.5);
-      c.setLineDash([]);
-      circle(0, 0, aim ? 11 : 5, aim ? null : tint, tint, 2);
-      for (let i = 0; i < 4; i++) {
-        c.rotate(PI / 2);
-        path(aim ? [8, 0, 16, 0] : [12, -4, 16, 0, 12, 4], null, tint, 2);
-      }
-      lettering(aim ? 'AIM' : 'MOVE', 0, radius + 15, 13, tint, true);
+  const tint = '#ff86cf';
+  c.save();
+  if (aimStick) {
+    const { x, y, dx, dy } = aimStick;
+    c.translate(x, y);
+    circle(0, 0, radius + 5, '#06092559', tint + 'aa', 1.5);
+    path([0, 0, dx, dy], null, tint + '77', 3);
+    circle(dx, dy, radius * 0.42, tint + '99', tint, 2);
+  } else {
+    const inset = min(w * 0.23, 144);
+    const bottom = min(h * 0.39, max(152, h * 0.23));
+    c.globalAlpha = 0.84 * clamp(4 - game.t);
+    c.translate(moveRight ? inset : w - inset, h - bottom);
+    c.setLineDash([4, 5]);
+    circle(0, 0, radius, '#070627a6', tint + 'cc', 1.5);
+    c.setLineDash([]);
+    circle(0, 0, 11, null, tint, 2);
+    for (let i = 0; i < 4; i++) {
+      c.rotate(PI / 2);
+      path([8, 0, 16, 0], null, tint, 2);
     }
-    c.restore();
+    lettering('AIM', 0, radius + 15, 13, tint, true);
   }
-  drawStick(leftStick, false);
-  if (!oneThumb) drawStick(rightStick, true);
+  c.restore();
 }
 
 function drawCrosshair() {
