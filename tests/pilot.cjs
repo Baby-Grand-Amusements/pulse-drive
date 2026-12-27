@@ -2,7 +2,17 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'),
   path = require('node:path'),
   vm = require('node:vm');
-const code = ['core', 'audio', 'fleet', 'bosses', 'combat', 'upgrades', 'evolutions']
+const code = [
+  'core',
+  'audio',
+  'fleet',
+  'bosses',
+  'controls',
+  'powerups',
+  'combat',
+  'upgrades',
+  'evolutions',
+]
   .map((file) => fs.readFileSync(path.join(__dirname, '..', 'src', file + '.js'), 'utf8'))
   .join('\n');
 
