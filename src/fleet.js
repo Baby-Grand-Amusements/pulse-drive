@@ -161,12 +161,7 @@ function useSkill() {
     on = onDownbeat(),
     col = craft.color;
   if (p.id === 0) {
-    let dx = Number(keys.has('KeyD')) - Number(keys.has('KeyA')),
-      dy = Number(keys.has('KeyS')) - Number(keys.has('KeyW'));
-    if (leftStick) {
-      dx = leftStick.dx;
-      dy = leftStick.dy;
-    }
+    let [dx, dy] = moveDirection();
     const a = dx || dy ? atan2(dy, dx) : p.a,
       travel = min(207 * U, min(w, h) * 0.37);
     const x = p.x,
