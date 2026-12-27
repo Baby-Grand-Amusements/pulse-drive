@@ -8,7 +8,17 @@ Pick a ship, try to keep a kill streak alive and build an arsenal two waves at a
 
 ## First flight
 
-Move with **WASD**. Your ship aims and fires automatically. Tap **Space** on the beat for a bigger Pulse blast. When things get crowded, hit **Shift** to use your ship’s special move.
+Move with **WASD**. Your ship fires automatically, so you can turn in place or strafe past a target while keeping your fire on it. Tap **Space** on the beat for a bigger Pulse blast. Hit **Shift** for your ship’s special move.
+
+Press **Q** to cycle through the three aim modes. You can also choose a mode in **How to play** or **Pause**. The game remembers your pointer and touch preferences separately.
+
+| Mode | How to aim |
+| --- | --- |
+| Mouse | Point anywhere to fire in that direction. No click needed. |
+| Trackpad | Glide to aim. After 0.85 seconds of rest your ship resumes automatic targeting. |
+| Auto aim | Your ship tracks nearby enemies. Hold left-click to aim manually. |
+
+For keyboard-only play, use **WASD** to fly and **IJKL** or the arrow keys to fire in eight directions. Release the aim keys to resume automatic targeting.
 
 | Ship | Weapon | Special move | Beat bonus |
 | --- | --- | --- | --- |
@@ -16,7 +26,27 @@ Move with **WASD**. Your ship aims and fires automatically. Tap **Space** on the
 | Nova | Piercing rail | Chain Arc lightning between targets | Three extra jumps |
 | Bastion | Scatter cannon | Guard, reflect shots and ram enemies | Longer Guard |
 
-On a touchscreen, drag the left side to move and the right side to aim. Tap the buttons at the bottom for Pulse and your special move.
+### Phones and tablets
+
+Choose a layout in **How to play** or **Pause**. The sticks appear under your thumbs and follow long swipes. You can start a drag anywhere on the indicated side.
+
+- **Twin sticks** lets you move on the left half and aim on the right. Lift your right thumb to let the ship aim for you.
+- **One thumb** lets you steer from either side with automatic aim and fire.
+
+Tap the bottom-right buttons for your special move and Pulse. You can keep steering while you tap. After rotating the screen, start a new drag.
+
+### Controller
+
+On a standard gamepad, move with the left stick and aim with the right. Use **LB** for Pulse, **RB** for your special and **Start** to pause. Highlight an upgrade with the **D-pad** and press **A** to install it.
+
+## Power-ups
+
+The first two drops in wave one introduce these pickups in random order. Collect both to combine them. You can still aim your main weapon while they fire.
+
+- **Cyclone** spins two opposing streams of pink shots through a full turn on each beat for five seconds. Reduced motion keeps the ship facing your aim.
+- **Halo** fires a ring of 20 mint shots immediately, then pulses on the beat for six seconds. Each ring covers the gaps in the previous one.
+
+Watch the timers on the HUD. Each level of Tractor Beam adds two seconds to both pickups.
 
 ## Bosses
 
@@ -51,7 +81,10 @@ Combat freezes every two waves. Choose one of three cards. Pick the same card ag
 | Key | Action |
 | --- | --- |
 | WASD | Move |
-| Arrow keys or hold the left mouse button | Aim manually |
+| Mouse or trackpad | Point to aim and fire |
+| IJKL or arrow keys | Aim in eight directions |
+| Q | Cycle through Mouse, Trackpad and Auto aim |
+| Hold left-click | Override Auto aim |
 | Shift | Use the ship’s special move |
 | Space or right-click | Pulse |
 | 1, 2, 3 | Choose an upgrade |
@@ -81,11 +114,12 @@ npm run test:browser
 
 `npm run check` builds the standalone file and runs the seeded simulation tests. On a fresh Linux runner, use `npx playwright install --with-deps --only-shell chromium` for the browser install step to include the system libraries.
 
-`npm run test:browser` opens the built file offline in Chromium with desktop keyboard controls and a 320 × 568 touch viewport. It checks the canvas, fonts, abilities, pause and resume, Evolutions guide, Vesper practice, main menu and Visualizer. Uncaught errors or external requests fail the test. Look in `test-results/` for a screenshot of a failed run. Rebuild with `npm run check` after changing source files.
+`npm run test:browser` opens the built file offline in Chromium with desktop, phone and tablet viewports. It checks saved controls, trackpad handoff, simultaneous touches, rotation, the canvas, fonts, abilities, pause and resume, Evolutions guide, Vesper practice, main menu and Visualizer. Uncaught errors or external requests fail the test. Look in `test-results/` for a screenshot of a failed run. Rebuild with `npm run check` after changing source files.
 
 Open `dist/index.html` directly in a browser. The standalone file contains the scripts, styles, music, map previews, fonts and licenses. It works offline.
 
-- `src/combat.js` and `src/fleet.js` handle waves, weapons and abilities.
+- `src/controls.js` combines mouse, keyboard, touch and gamepad input.
+- `src/combat.js`, `src/fleet.js` and `src/powerups.js` handle waves, weapons, abilities and timed pickups.
 - `src/bosses.js` handles attack timing and collision geometry. `src/boss-art.js` draws the ships and warnings. `src/boss-room.js` handles practice and the boss HUD.
 - `src/upgrades.js` deals cards. `src/evolutions.js` defines the recipes and special effects, and `src/draft.js` renders the cards and guide.
 - `src/audio.js` manages Web Audio playback, analysis and transitions.

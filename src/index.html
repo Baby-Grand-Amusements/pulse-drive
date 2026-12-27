@@ -82,7 +82,9 @@
    <button class="square" id="resetTrack" aria-label="Restore streak mix" title="Restore streak mix" hidden><svg><use href="#i-close"/></svg></button>
    <input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" id="file" hidden>
  </div>
- <button class="corner right bottom titleOnly flat" id="help"><svg><use href="#i-pad"/></svg>How to play</button>
+ <div class="corner right bottom titleOnly" id="controlBar">
+  <button class="flat" id="help" aria-haspopup="dialog"><svg><use href="#i-pad"/></svg>How to play</button>
+ </div>
  <button id="back" class="flat corner left top vizOnly"><svg class="flip"><use href="#i-next"/></svg>Back</button>
  <div id="presets" class="corner right bottom vizOnly"><button class="square" id="prev" aria-label="Previous visualizer"><svg class="flip"><use href="#i-next"/></svg></button><button id="preset" aria-label="Choose a visual" title="Choose a visual (B)"></button><button class="square" id="next" aria-label="Next visualizer"><svg><use href="#i-next"/></svg></button></div>
  <div id="toast" role="status"></div>
@@ -90,30 +92,65 @@
 <dialog id="panel" aria-labelledby="heading">
  <button class="square" aria-label="Close" id="close"><svg><use href="#i-close"/></svg></button>
  <div class="tag" id="kicker"></div>
- <h2 id="heading"></h2>
+ <h2 id="heading" tabindex="-1"></h2>
  <div id="guide">
-  <p>Chain kills for up to <b>10×</b> points. Streaks build the music and fireworks. Reach <b>32 kills</b> for extra shots on the beat.</p>
-  <p>A <b>boss</b> arrives every fourth wave. Dodge when the dashed lines appear. Every <b>2 waves</b>, choose 1 of 3 upgrades. Level up a card or collect a matching pair to <b>evolve</b>. Boss waves have better legendary odds. Your build resets each run.</p>
-  <p id="guideSkill"></p>
+  <section id="manualControls">
+   <h3>Flight controls</h3>
   <div class="bind desktop"><span>Move</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div>
-  <div class="bind desktop"><span>Aim manually</span><span>Hold click or <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
-  <div class="bind mobile"><span>Move</span><span>Drag on the left</span></div>
-  <div class="bind mobile"><span>Aim manually</span><span>Drag on the right</span></div>
+  <div class="bind desktop"><span>Aim</span><span id="aimHelp">Move the mouse</span></div>
+  <div class="bind desktop"><span>Keyboard aim</span><span><kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> or arrows</span></div>
+  <div class="bind mobile"><span>Move</span><span id="moveTouch"></span></div>
+  <div class="bind mobile"><span>Aim</span><span id="aimTouch"></span></div>
   <div class="bind"><span id="skillHelp">Ship ability</span><span class="desktop"><kbd>Shift</kbd></span><span class="mobile" id="skillTap"></span></div>
-  <div class="bind"><span>Pulse blast</span><span class="desktop"><kbd>Space</kbd></span><span class="mobile">Tap Pulse</span></div>
+  <div class="bind"><span>Pulse blast</span><span class="desktop"><kbd>Space</kbd> or right-click</span><span class="mobile">Tap Pulse</span></div>
   <div class="bind desktop"><span>Pause</span><span><kbd>Esc</kbd></span></div>
-  <p>Your ship auto-fires at the nearest target. Fire a <b>pulse on the beat</b> for a wider blast. <span class="desktop">Press <b>B</b> to choose a map or <b>[ ]</b> to switch mid-run.</span><span class="mobile">Use Pause to change maps.</span></p>
+  <div class="bind mobile"><span>Pause</span><span>Tap Ⅱ at top right</span></div>
+   <p id="guideSkill"></p>
+   <p class="desktop"><b>Controller</b> · Left stick moves, right aims. LB for Pulse, RB for special, Start to pause. Choose cards with the D-pad and A.</p>
+  </section>
+  <section>
+   <h3>Power-ups</h3>
+   <p>Fly over pickups to activate them. Collect both to combine their fire with your main gun.</p>
+   <div class="boostInfo cyclone">
+    <svg viewBox="-24 -24 48 48" aria-hidden="true"><g fill="currentColor" stroke="none">
+     <path id="vane" d="M1 2C11 8 17-4 5-12C12-1 5 2 1 2"/><use href="#vane" transform="rotate(120)"/><use href="#vane" transform="rotate(240)"/><circle r="3" fill="white"/></g><circle r="18" stroke-width="1.5"/></svg>
+    <div><strong>Cyclone</strong><small>5s</small><p>Spin with the beat and fire twin spirals of plasma.</p></div>
+   </div>
+   <div class="boostInfo halo">
+    <svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="6" stroke="white"/><circle r="12" stroke-width="4" stroke-dasharray="0.6 6.94"/><circle r="18" stroke-width="1.5"/></svg>
+    <div><strong>Halo</strong><small>6s</small><p>Launch a ring of 20 shots on each beat. Each ring fills the gaps in the last.</p></div>
+   </div>
+   <h3>Survive the waves</h3>
+   <p>Your ship fires automatically. Time a <b>Pulse</b> to the beat for a wider blast. Chain kills for up to <b>10×</b> points and extra shots at 32 kills.</p>
+   <p>Draft an upgrade every <b>2 waves</b>. Level it up or match a pair to evolve. Bosses arrive every <b>4 waves</b>. Dodge the marked lanes before they fire.</p>
+   <p class="desktop">Press <b>B</b> to pick a map or <b>[ ]</b> to switch mid-run.</p>
+   <p class="mobile">Use Pause to change maps.</p>
+  </section>
  </div>
  <div id="summary"><div class="digits" id="total"></div><div class="tag" id="stats"></div>
   <details id="buildInfo"><summary id="buildName"></summary><div id="buildItems"></div></details>
   <div id="nextUpgrade"></div>
   <button class="recipeButton" title="View evolutions (E)" id="showRecipes">Evolutions</button></div>
+ <div id="aimOptions">
+  <div id="aimModes" class="desktop modes" role="group" aria-label="Aim mode" aria-keyshortcuts="Q">
+   <button id="freeAim" aria-describedby="aimTip" title="Point to aim and fire"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Mouse</button>
+   <button id="trackpadAim" aria-describedby="aimTip" title="Glide to aim, rest to auto aim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 15h20m-10 0v5"/></svg>Trackpad</button>
+   <button id="autoAim" aria-describedby="aimTip" title="Target the nearest enemy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3"/></svg>Auto aim</button>
+  </div>
+  <div id="touchModes" class="mobile modes" role="group" aria-label="Touch controls">
+   <button id="twinTouch" aria-describedby="aimTip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="4.5"/><circle cx="18" cy="12" r="4.5"/><path d="M6 12h.1M18 12h.1"/></svg>Twin sticks</button>
+   <button id="singleTouch" aria-describedby="aimTip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>One thumb</button>
+  </div>
+  <div id="aimTip" aria-live="polite"></div>
+ </div>
  <button class="primary" id="accept"><span id="acceptText">Resume</span></button>
  <button class="flat" id="swapShip" hidden><svg><use href="#i-dash"/></svg>Change ship</button>
- <button class="flat" id="changeLook"><svg><use href="#i-layers"/></svg>Game maps</button>
- <button class="flat" id="changeSong"><svg><use href="#i-list"/></svg>Soundtrack</button>
- <button class="flat" id="moreBosses" hidden>Choose boss</button>
- <button class="flat" id="home">Main menu</button>
+ <div id="panelLinks">
+  <button class="flat" id="changeLook"><svg><use href="#i-layers"/></svg>Game maps</button>
+  <button class="flat" id="changeSong"><svg><use href="#i-list"/></svg>Soundtrack</button>
+  <button class="flat" id="moreBosses" hidden>Choose boss</button>
+  <button class="flat" id="home">Main menu</button>
+ </div>
 </dialog>
 <dialog id="draftPanel" aria-labelledby="draftTitle" aria-describedby="draftTips">
  <header>
