@@ -89,6 +89,7 @@
 </main>
 <dialog id="panel" aria-labelledby="heading">
  <button class="square" aria-label="Close" id="close"><svg><use href="#i-close"/></svg></button>
+ <div id="card">
  <div class="tag" id="kicker"></div>
  <h2 id="heading"></h2>
  <div id="guide">
@@ -114,6 +115,11 @@
  <button class="flat" id="changeSong"><svg><use href="#i-list"/></svg>Soundtrack</button>
  <button class="flat" id="moreBosses" hidden>Choose boss</button>
  <button class="flat" id="home">Main menu</button>
+ </div>
+ <div id="ranks">
+  <score-entry game="pulse-drive"></score-entry>
+  <score-board game="pulse-drive" board="score" rows="5"></score-board>
+ </div>
 </dialog>
 <dialog id="draftPanel" aria-labelledby="draftTitle" aria-describedby="draftTips">
  <header>

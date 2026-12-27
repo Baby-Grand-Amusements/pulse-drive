@@ -129,7 +129,8 @@ for (const [name, width, height, touch] of [
     page.on('pageerror', (error) => problems.push(error.stack || error.message));
     page.on('request', (request) => {
       const url = request.url();
-      if (url !== game && !/^(data|blob):/.test(url))
+      // The scoreboard is allowed to try. Everything has to work without an answer.
+      if (url !== game && !/^(data|blob):|^https:\/\/scores\.shwimp\.dev\//.test(url))
         problems.push('External request: ' + url.slice(0, 200));
     });
     try {
