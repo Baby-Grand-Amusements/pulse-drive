@@ -185,6 +185,13 @@ function drawBossWarning(b) {
       const length = hypot(tx - x, ty - y);
       c.translate(x, y);
       c.rotate(atan2(ty - y, tx - x));
+      // Small arenas scale the dashed edges below one CSS pixel. Back them
+      // with a dark strip so bright road markings cannot wash out the lane.
+      const compactLaser = !live && !rush && U < 0.85;
+      if (compactLaser) {
+        c.fillStyle = '#190923bf';
+        c.fillRect(0, -radius - 1.5, length, 2 * radius + 3);
+      }
       c.fillStyle = live ? (rush ? '#ff9c2739' : '#ff4e18aa') : '#ff50351f';
       c.fillRect(0, -radius, length, 2 * radius);
       if (!live) c.setLineDash([12 * U, 7 * U]);
@@ -192,8 +199,8 @@ function drawBossWarning(b) {
         path(
           [0, radius * side, length, radius * side],
           null,
-          live ? col : '#ff955e',
-          U * (live ? 3 : 1.5)
+          live ? col : compactLaser ? '#ffc070' : '#ff955e',
+          compactLaser ? 1.6 : U * (live ? 3 : 1.5)
         );
       }
       c.setLineDash([]);

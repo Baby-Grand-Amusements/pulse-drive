@@ -31,6 +31,8 @@ Every fourth wave brings a boss. The order repeats after wave 16, with more heal
 | 12 | Ramjet | Move across the charge path, then dodge the burst at the end. |
 | 16 | Eclipse | Leave the marked circles, then fly through gaps in the bullet rings. |
 
+See the [Vesper phone playtest](docs/vesper-playtest.md) for the controls and laser visibility checks.
+
 Choose **Bosses** on the title screen or press **R**, then select a portrait or press **1–4**. Practice uses your equipped ship with no drafted upgrades and the same starting boss health for all four fights. Practice results do not affect your high score.
 
 ## Build a ship
@@ -73,7 +75,13 @@ Use Node.js 22 and npm.
 ~~~sh
 npm ci --ignore-scripts
 npm run check
+npx playwright install --only-shell chromium
+npm run test:browser
 ~~~
+
+`npm run check` builds the standalone file and runs the seeded simulation tests. On a fresh Linux runner, use `npx playwright install --with-deps --only-shell chromium` for the browser install step to include the system libraries.
+
+`npm run test:browser` opens the built file offline in Chromium with desktop keyboard controls and a 320 × 568 touch viewport. It checks the canvas, fonts, abilities, pause and resume, Evolutions guide, Vesper practice, main menu and Visualizer. Uncaught errors or external requests fail the test. Look in `test-results/` for a screenshot of a failed run. Rebuild with `npm run check` after changing source files.
 
 Open `dist/index.html` directly in a browser. The standalone file contains the scripts, styles, music, map previews, fonts and licenses. It works offline.
 
@@ -86,7 +94,7 @@ Open `dist/index.html` directly in a browser. The standalone file contains the s
 
 ## Deployment
 
-[GitHub Actions](.github/workflows/pages.yml) checks pull requests targeting `main`. Pushes to `main` build and deploy `dist/` to GitHub Pages. To redeploy, run the workflow manually on `main`. On a fork, select **GitHub Actions** under **Settings → Pages**.
+[GitHub Actions](.github/workflows/pages.yml) checks pull requests targeting `main`. Pushes to `main` deploy `dist/` to GitHub Pages after the simulation and browser tests pass. On a browser failure, the workflow saves screenshots in the `browser-failures` artifact for seven days. To redeploy, run the workflow manually on `main`. On a fork, select **GitHub Actions** under **Settings → Pages**.
 
 ## Credits and license
 

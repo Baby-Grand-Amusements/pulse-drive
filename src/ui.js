@@ -156,7 +156,7 @@ function hidePanel() {
     resetCombatBeat();
     stopped = false;
     lastFrame = performance.now();
-    if (ac) ac.resume().catch(() => {});
+    setAudioRunning(true);
   }
 }
 function pause() {
@@ -168,7 +168,7 @@ function pause() {
   }
   cleanInput();
   stopped = true;
-  if (ac) ac.suspend().catch(() => {});
+  setAudioRunning(false);
   openPanel('pause');
 }
 function goBack() {
