@@ -27,23 +27,55 @@ let muted = get('mute', '0') === '1',
 // even when the browser reports "running". Finish the current transition
 // before applying the latest request from the pause menu or map preview.
 let audioTransition = null,
+  resuming = false,
   audioWanted = true;
-function setAudioRunning(running) {
+
+// Request the music playback route on iOS. Give it back when the player
+// mutes or pauses so the game doesn't keep other media interrupted.
+function syncPlaybackSession() {
+  try {
+    const session = globalThis.navigator?.audioSession;
+    const type = playing && audioWanted && !muted ? 'playback' : 'auto';
+    if (session && session.type !== type) session.type = type;
+  } catch {
+    // The optional Audio Session API can be unavailable in embedded browsers.
+  }
+}
+function audioBlocked() {
+  return ac?.state === 'suspended' || ac?.state === 'interrupted';
+}
+function showAudioRetry() {
+  $('soundRetry').hidden = !playing || muted || stopped || !audioWanted || !audioBlocked();
+}
+function retryAudio() {
+  if (!playing || !audioWanted || stopped || !audioBlocked()) return;
+  setAudioRunning(true, true);
+}
+function setAudioRunning(running, gesture = false) {
   if (!ac) return;
   audioWanted = running;
-  if (audioTransition) return audioTransition;
+  syncPlaybackSession();
+  // A refused resume leaves the context suspended without firing statechange.
+  showAudioRetry();
+  // A blocked resume may stay pending until a fresh user gesture. Retry only
+  // that same operation, never overlap suspend with resume.
+  if (audioTransition && !(gesture && running && resuming && audioBlocked())) return audioTransition;
+  resuming = running;
   const change = running ? ac.resume() : ac.suspend();
-  audioTransition = change
+  const pending = change
     .catch(() => {})
     .then(() => {
+      if (audioTransition !== pending) return;
       audioTransition = null;
       if (audioWanted !== running) return setAudioRunning(audioWanted);
     });
+  audioTransition = pending;
   return audioTransition;
 }
 function initAudio() {
   if (!ac) {
     ac = new (window.AudioContext || window.webkitAudioContext)();
+    ac.onstatechange = showAudioRetry;
     master = ac.createGain();
     master.gain.value = muted ? 0 : 0.82;
     master.connect(ac.destination);
@@ -63,7 +95,7 @@ function initAudio() {
     const ar = noise.getChannelData(0);
     for (let i = 0; i < ar.length; i++) ar[i] = rand(-1, 1);
   }
-  if (ac.state === 'suspended' && !stopped) setAudioRunning(true);
+  if (audioBlocked() && !stopped) setAudioRunning(true);
 }
 // All four recordings are synchronized on a common 150 BPM clock. The gains
 // compensate for the measured loudness, leaving a small lift at each level.
@@ -115,6 +147,7 @@ function songName() {
   return custom ? localName : library[audible].title;
 }
 function updateAudioUI() {
+  showAudioRetry();
   icon('mute', muted ? 'muted' : 'audio', muted ? 'Unmute (M)' : 'Mute sound (M)');
   icon('listen', playing ? 'pause' : 'play', playing ? 'Pause music' : 'Play music');
   $('resetTrack').hidden = !custom;
@@ -135,6 +168,8 @@ function updateAudioUI() {
 function setMute(value) {
   muted = value;
   save('mute', muted ? '1' : '0');
+  syncPlaybackSession();
+  if (!muted) retryAudio();
   if (master) master.gain.setTargetAtTime(muted ? 0 : 0.82, ac.currentTime, 0.015);
   updateAudioUI();
 }
@@ -174,9 +209,10 @@ function runTrack() {
   });
 }
 async function play(on) {
-  initAudio();
   if (!on) halt();
   playing = on;
+  syncPlaybackSession();
+  if (on) initAudio();
   updateAudioUI();
   if (!on) return;
   try {
@@ -187,6 +223,7 @@ async function play(on) {
     runTrack();
   } catch {
     playing = false;
+    syncPlaybackSession();
     updateAudioUI();
     note('Could not start music. Try a local audio file.');
   }

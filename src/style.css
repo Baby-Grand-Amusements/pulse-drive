@@ -317,11 +317,84 @@ body[data-mode='over'] main > :not(canvas, #scan),
 #toast:empty {
   display: none;
 }
+#soundRetry {
+  position: absolute;
+  top: max(16%, 76px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0.6em 1em;
+  gap: 0.7em;
+  color: var(--ice);
+  background: #080929f2;
+  border: 1px solid #63f8ffad;
+  border-radius: 8px;
+}
 #hud {
   pointer-events: none;
   position: absolute;
   inset: 0;
   text-shadow: 0 1px 8px #02031f;
+}
+#movePad {
+  display: none;
+  position: absolute;
+  --size: calc(3 * var(--reach));
+  --inset: max(22px, min(23vw, 140px) - var(--size) / 2);
+  bottom: max(
+    min(41vh, clamp(156px, 22vh, 225px)) - var(--size) / 2,
+    env(safe-area-inset-bottom) + 52px
+  );
+  left: max(var(--inset), env(safe-area-inset-left) + 8px);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  color: var(--ice);
+  background: radial-gradient(circle, #0d28576b 28%, #080b28b5 62%, #137bb65e 75%);
+  box-shadow: inset 0 0 16px #0bdcfa3d, 0 0 18px #31eaff2e;
+}
+body.touch #movePad {
+  display: block;
+}
+body.moveRight #movePad {
+  left: auto;
+  right: max(var(--inset), env(safe-area-inset-right) + 8px);
+}
+#movePad svg {
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#moveCap {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  border: 2px solid #b6ffff;
+  background: radial-gradient(circle at 38% 27%, #bfffff 0%, #39f3ffbd 26%, #067cbac9 71%, #0e4285);
+  box-shadow: 0 3px 5px #010621a6, 0 0 13px #0af5ff91, inset 0 0 7px #a5ffff;
+}
+#movePad.engaged {
+  background: #08153969;
+  box-shadow: inset 0 0 24px #15dbff5c, 0 0 12px #35f4ff4a;
+}
+#movePad b {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  color: #a5fdff;
+  font: 900 clamp(10px, 1.6vmin, 13px) Orbitron, sans-serif;
+  letter-spacing: 0.13em;
+  padding: 0.32em 0.65em;
+  border-radius: 5px;
+  background: #040e29ed;
+  border: 1px solid #63f8ff61;
+}
+#hud:has(#boss:not([hidden]) .locked) #movePad {
+  opacity: 0.55;
 }
 #scorebox {
   display: block;
@@ -1107,8 +1180,22 @@ body.touch #panel .flat {
 .modes button:hover {
   border-color: #fff;
 }
-#touchModes button {
+#touchModes button,
+#moveSide button {
   min-height: 44px;
+}
+#moveSide {
+  margin-top: 0.55em;
+}
+#moveSide span {
+  margin-right: auto;
+  color: #c1c7ec;
+}
+#moveSide button {
+  flex: 0 0 29%;
+}
+#controlBar #moveSide {
+  display: none !important;
 }
 #controlBar {
   align-items: center;
@@ -1264,4 +1351,28 @@ body.touch #panel .flat {
     margin: auto;
   }
   #aimModes svg { display: none; }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  #panel:has(#changeLook:not([hidden])) #panelLinks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #panelLinks #moreBosses[hidden] + #home {
+    grid-column: 1 / -1;
+  }
+  #panel #aimOptions {
+    margin-block: 0.6em;
+  }
+  #panel #stats {
+    margin-bottom: 0.6em;
+  }
+}
+@media (max-height: 355px) and (orientation: landscape) {
+  #panel[open]:has(#changeLook:not([hidden])) {
+    padding-block: 0.65em;
+    row-gap: 0.3em;
+  }
+  #panel:has(#changeLook:not([hidden])) #kicker {
+    display: none;
+  }
 }
