@@ -265,7 +265,7 @@ function openStudio(effect = mode === 'viz', returning = null) {
   updateStudio();
   $('tiles').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
   startedPreview = returning ? returning.startedPreview : !playing;
-  if (stopped && ac) ac.resume().catch(() => {});
+  if (stopped) setAudioRunning(true);
   if (startedPreview && !returning) play(true);
 }
 function closeStudio(commit, keepMusic = false) {
@@ -279,7 +279,7 @@ function closeStudio(commit, keepMusic = false) {
   if (startedPreview && !keepMusic) play(false);
   blending = -1;
   lastScene = -1;
-  if (stopped && ac) ac.suspend().catch(() => {});
+  if (stopped) setAudioRunning(false);
   studio.close();
   resetCombatBeat();
   cleanInput();

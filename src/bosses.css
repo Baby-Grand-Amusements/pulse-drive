@@ -259,6 +259,38 @@
     font-size: 0.91em;
   }
 }
+/* The ship and map pass directly behind the countdown in short arenas. */
+@media (max-width: 800px), (max-height: 550px), (pointer: coarse) {
+  #boss #bossBeat {
+    width: fit-content;
+    margin: 0.25em auto 0;
+    padding: 0.15em 0.45em;
+    background: #090825de;
+    border-radius: 0.32em;
+    gap: 0.28em;
+  }
+  #bossBeat b {
+    font-size: max(12px, 0.8em);
+    margin-left: 0.22em;
+    letter-spacing: 0.055em;
+  }
+  #bossBeat span {
+    width: 0.87em;
+  }
+}
+@media (pointer: coarse) {
+  /* Keep paths visible under the controls without moving the tap targets. */
+  #hud:has(#boss:not([hidden]) .locked) #actions button {
+    background: #05052085;
+    text-shadow: 0 1px 3px #050520, 0 0 5px #050520;
+  }
+}
+@media (max-width: 365px) {
+  #hud:has(#boss:not([hidden])) #score {
+    font-size: 1.14em;
+    letter-spacing: 0.055em;
+  }
+}
 @media (max-width: 415px) {
   #tools {
     gap: 0.39em;

@@ -23,6 +23,24 @@ let muted = get('mute', '0') === '1',
   high = 0,
   mid = 0,
   custom = false;
+// Suspending Web Audio while resume() is pending can freeze currentTime
+// even when the browser reports "running". Finish the current transition
+// before applying the latest request from the pause menu or map preview.
+let audioTransition = null,
+  audioWanted = true;
+function setAudioRunning(running) {
+  if (!ac) return;
+  audioWanted = running;
+  if (audioTransition) return audioTransition;
+  const change = running ? ac.resume() : ac.suspend();
+  audioTransition = change
+    .catch(() => {})
+    .then(() => {
+      audioTransition = null;
+      if (audioWanted !== running) return setAudioRunning(audioWanted);
+    });
+  return audioTransition;
+}
 function initAudio() {
   if (!ac) {
     ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -45,7 +63,7 @@ function initAudio() {
     const ar = noise.getChannelData(0);
     for (let i = 0; i < ar.length; i++) ar[i] = rand(-1, 1);
   }
-  if (ac.state === 'suspended' && !stopped) ac.resume().catch(() => {});
+  if (ac.state === 'suspended' && !stopped) setAudioRunning(true);
 }
 // All four recordings are synchronized on a common 150 BPM clock. The gains
 // compensate for the measured loudness, leaving a small lift at each level.

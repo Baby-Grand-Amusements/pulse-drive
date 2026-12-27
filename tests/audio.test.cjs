@@ -86,3 +86,37 @@ test('starting a new track during a boss lock cannot trigger an immediate releas
   `
   );
 });
+
+test('rapid pause and resume never suspend a starting audio clock', async () => {
+  await pilot()(`
+    (async()=>{
+      const calls = [];
+      let finish;
+      ac = {
+        resume() {
+          calls.push('resume');
+          return new Promise(resolve => { finish = resolve });
+        },
+        suspend() {
+          calls.push('suspend');
+          return Promise.resolve();
+        }
+      };
+      const starting = setAudioRunning(true);
+      setAudioRunning(false);
+      setAudioRunning(true);
+      assert.deepEqual(calls, ['resume']);
+      finish();
+      await starting;
+      assert.deepEqual(calls, ['resume']);
+
+      await setAudioRunning(false);
+      const restarting = setAudioRunning(true);
+      setAudioRunning(false);
+      assert.deepEqual(calls, ['resume', 'suspend', 'resume']);
+      finish();
+      await restarting;
+      assert.deepEqual(calls, ['resume', 'suspend', 'resume', 'suspend']);
+    })()
+  `);
+});
