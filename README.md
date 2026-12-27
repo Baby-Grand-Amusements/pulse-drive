@@ -46,6 +46,17 @@ Combat freezes every two waves. Choose one of three cards. Pick the same card ag
 - A boss arrives every fourth wave. If you have an unfinished pair, a boss clear offers its other half.
 - **Legendary** upgrades stand alone. Sun Lance fires a piercing beam, Time Warp slows the enemy fleet and Supernova makes every eighth kill explode. After two boss clears without a legendary offer, the next boss offers one if any remain.
 
+## High scores
+
+Every run lands on a public scoreboard for today, this week and all time. It appears beside your result. Leaving a run through the main menu counts too, as it does for the high score on the title screen. Boss practice never counts.
+
+- **A name is optional.** The game asks after your first run, never before you play. Choose **Skip** and the score stays on your device.
+- **Everyone can see your name and scores**, so don't use your full name. **Change name** beside your result also lets you remove all your scores.
+- **One name works in every game** on this site that shares these scoreboards.
+- **The game plays the same without a connection.** Your own best is always kept on your device. A run that started online and couldn't be posted is sent the next time you open the game, if that is within a day.
+
+The game contacts `scores.shwimp.dev` when it shows a scoreboard, starts a run or posts a score. If you choose a name, the service stores that name, your best scores, and your runs from the last 7 days. It also keeps a scrambled fingerprint of your network and browser type for 30 days, to limit spam and to recognize you if you clear your browser. It never stores your network address.
+
 ## Controls
 
 | Key | Action |
@@ -81,15 +92,16 @@ npm run test:browser
 
 `npm run check` builds the standalone file and runs the seeded simulation tests. On a fresh Linux runner, use `npx playwright install --with-deps --only-shell chromium` for the browser install step to include the system libraries.
 
-`npm run test:browser` opens the built file offline in Chromium with desktop keyboard controls and a 320 × 568 touch viewport. It checks the canvas, fonts, abilities, pause and resume, Evolutions guide, Vesper practice, main menu and Visualizer. Uncaught errors or external requests fail the test. Look in `test-results/` for a screenshot of a failed run. Rebuild with `npm run check` after changing source files.
+`npm run test:browser` opens the built file offline in Chromium with desktop keyboard controls and a 320 × 568 touch viewport. It checks the canvas, fonts, abilities, pause and resume, Evolutions guide, Vesper practice, main menu and Visualizer. Uncaught errors fail the test, and so do external requests other than to the scoreboard. Look in `test-results/` for a screenshot of a failed run. Rebuild with `npm run check` after changing source files.
 
-Open `dist/index.html` directly in a browser. The standalone file contains the scripts, styles, music, map previews, fonts and licenses. It works offline.
+Open `dist/index.html` directly in a browser. The standalone file contains the scripts, styles, music, map previews, fonts and licenses. It works offline. Only the public scoreboard needs a connection.
 
 - `src/combat.js` and `src/fleet.js` handle waves, weapons and abilities.
 - `src/bosses.js` handles attack timing and collision geometry. `src/boss-art.js` draws the ships and warnings. `src/boss-room.js` handles practice and the boss HUD.
 - `src/upgrades.js` deals cards. `src/evolutions.js` defines the recipes and special effects, and `src/draft.js` renders the cards and guide.
 - `src/audio.js` manages Web Audio playback, analysis and transitions.
 - `src/studio.js` controls scene selection. The renderers include Canvas and WebGL effects.
+- `vendor/` holds a built copy of the scoreboard library, which has its own repository. To update it, run `npm run build` there and copy `dist/shwimp-scores.js`. That repository's browser tests also play this game.
 - The seeded simulations in `tests/` check boss timing, phase changes, rewards, draft rules, combat effects, combinations and replay resets.
 
 ## Deployment
@@ -98,4 +110,4 @@ Open `dist/index.html` directly in a browser. The standalone file contains the s
 
 ## Credits and license
 
-The [MIT license](LICENSE) covers the original game code and build script. The [asset notice](NOTICE.md) covers the music, artwork, logo and screenshots. Orbitron and Oxanium are included under the SIL Open Font License 1.1.
+The [MIT license](LICENSE) covers the original game code and build script. The [asset notice](NOTICE.md) covers the music, artwork, logo and screenshots. Orbitron and Oxanium are included under the SIL Open Font License 1.1. The scoreboard library, shwimp-scores, uses the MIT license.

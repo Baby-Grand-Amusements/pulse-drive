@@ -31,6 +31,8 @@ const songs = ['night-circuit', 'ion', 'solar', 'red'].map((file) =>
   fs.readFileSync(__dirname + '/assets/' + file + '.mp3', 'base64')
 );
 const code =
+  fs.readFileSync(__dirname + '/vendor/shwimp-scores.js', 'utf8') +
+  '\n;\n' +
   [
     'core',
     'audio',
@@ -65,6 +67,7 @@ const out = src('index.html')
       src('hangar.css') +
       src('draft.css') +
       src('bosses.css') +
+      src('scores.css') +
       '\n' +
       src('studio.css').replace('__ATLAS__', fs.readFileSync(__dirname + '/assets/atlas.jpg', 'base64'))
   )
@@ -75,7 +78,7 @@ const out = src('index.html')
   .replace(
     '__LICENSES__',
     () =>
-      ['NOTICE.md', 'LICENSE']
+      ['NOTICE.md', 'LICENSE', 'vendor/shwimp-scores.LICENSE.txt']
         .map((file) => fs.readFileSync(__dirname + '/' + file, 'utf8'))
         .join('\n') +
       '\n' +

@@ -5,6 +5,10 @@ let lastFrame = 0,
   skyTimer,
   needsRedraw = false;
 const panel = $('panel');
+// The shared scoreboard. Offline, a run waits on this device and the game carries on as usual.
+const scores = ShwimpScores.create({ game: 'pulse-drive' }),
+  scoreboard = document.querySelector('score-board');
+let flight = null;
 function resize() {
   const ow = w,
     oh = h,
@@ -62,7 +66,10 @@ function uiMode(name) {
 function menu() {
   hidePanel();
   if ($('draftPanel').open) $('draftPanel').close();
-  if (game) writeBest();
+  if (game) {
+    writeBest();
+    sendScore();
+  }
   game = null;
   uiMode('title');
 }
@@ -71,6 +78,7 @@ function begin(practice = -1) {
   initAudio();
   uiMode('play');
   freshGame(practice);
+  flight = practice < 0 ? scores.start() : null;
   play(true);
   sound('start');
 }
@@ -81,6 +89,20 @@ function writeBest() {
     save('best', String(record));
   }
   setText('best', num(record));
+}
+function sendScore() {
+  flight?.finish({ score: game.score });
+  flight = null;
+}
+// Fetches the scoreboard while the ship is still blowing up, so it is there when the panel opens.
+function readyScores() {
+  if (!flight) return;
+  sendScore();
+  const period = scoreboard.getAttribute('period') ?? 'today',
+    limit = matchMedia('(max-aspect-ratio: 1/1)').matches ? 3 : 5; // upright, it goes below the result
+  scoreboard.setAttribute('rows', limit);
+  const stop = scores.watch('score', { period, limit }, () => {});
+  setTimeout(stop, 2000); // by then the panel is open and the scoreboard does this itself
 }
 function endRun() {
   writeBest();
@@ -146,8 +168,17 @@ function openPanel(kind) {
       ? 'Rematch'
       : 'Play again'
     : 'Resume';
+  const ranked = over && !training;
+  panel.classList.toggle('ranked', ranked);
+  panel.classList.toggle('later', ranked);
   panel.showModal();
-  $('accept').focus({ preventScroll: true });
+  panel.scrollTop = 0;
+  const reveal = () => {
+    panel.classList.remove('later');
+    if (which === kind) $('accept').focus({ preventScroll: true });
+  };
+  if (ranked) requestAnimationFrame(() => requestAnimationFrame(reveal));
+  else reveal();
 }
 function hidePanel() {
   if (panel.open) panel.close();
@@ -383,6 +414,9 @@ document.addEventListener('keydown', (e) => {
   if (panel.open) {
     if (key === 'KeyP' && stopped && !e.repeat) pause();
     if (key === 'KeyM' && !e.repeat) setMute(!muted);
+    // Choosing a name or a period leaves nothing focused. Enter still means another run.
+    if (key === 'Enter' && which === 'over' && !e.repeat && document.activeElement === document.body)
+      $('accept').click();
     return;
   }
   if (
@@ -547,6 +581,7 @@ function render(time) {
       update(step);
       left -= step;
     }
+    if (game?.finished) readyScores();
     if (mode === 'play' && frame % 3 === 0) syncHud();
   }
   c.drawImage(sky, 0, 0, w, h);
