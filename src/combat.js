@@ -734,7 +734,7 @@ function drawBattle(t) {
     c.globalAlpha = 1;
   }
   if (mouse.active && !game.finished) drawCrosshair();
-  if (touchUI || leftStick || rightStick) drawSticks();
+  if (touchUI || aimStick) drawAimStick();
 }
 function setText(id, t) {
   if ($(id).textContent !== t) $(id).textContent = t;
