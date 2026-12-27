@@ -30,12 +30,12 @@ For keyboard-only play, use **WASD** to fly and **IJKL** or the arrow keys to fi
 
 In **How to play** or **Pause**, set **Move stick** to **Left** or **Right**. The game remembers your choice. Press or drag the cyan stick to steer, then lift your thumb to stop. You can also start a drag anywhere on that half of the screen.
 
-- **Twin sticks** lets you aim by dragging on the opposite side. Lift your aiming thumb to let the ship aim for you.
+- **Twin sticks** shows a pink aim stick opposite the cyan movement stick in landscape. Press the ring to fire in that direction or drag anywhere on that side to aim. In portrait, the pink guide fades after a few seconds and you can still drag to aim. Lift your aiming thumb for automatic targeting.
 - **One thumb** lets you steer from either side with automatic aim and fire.
 
-The special move and Pulse buttons sit opposite the movement stick so you can keep steering while you tap. After rotating the screen, start a new drag.
+The special move and Pulse buttons sit opposite the movement stick so you can keep steering while you tap. Rotate at any time to switch layouts. Your run continues and the sticks reset to neutral. Lift and touch again to steer.
 
-The speaker button toggles sound. If the browser interrupts playback, touch the arena or choose **Tap for sound** to restart audio. The game remembers mute separately.
+The title music starts automatically when the browser allows it. If you see **Tap for music**, tap the background or choose a menu option to start listening. The speaker button toggles sound and the game remembers mute. If the browser interrupts playback, touch the arena or choose **Tap for sound** to restart audio.
 
 ### Controller
 
