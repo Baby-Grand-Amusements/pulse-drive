@@ -198,8 +198,10 @@ function spectrumLine(t, y, menu, opacity = 1) {
   path([0, y, w, y], null, grad, 1.5 * U);
   c.restore();
 }
+let wideTitle = false;
 function titleScene(t) {
   const mobile = w / h <= 1,
+    split = touchUI && wideTitle,
     y = h * (mobile ? 0.69 : 0.705);
   grid(t, y);
   spectrumLine(t, y, true);
@@ -224,14 +226,21 @@ function titleScene(t) {
     );
   }
   c.restore();
-  glow(w * 0.5, h * 0.395, w * 0.37, '#630cff', 0.47, h * 0.45);
-  glow(w * 0.5, h * 0.47, w * 0.32, '#fa058c', 0.3, h * 0.25);
+  const center = w * (split ? 0.27 : 0.5);
+  glow(center, h * 0.395, w * 0.37, '#630cff', 0.47, h * 0.45);
+  glow(center, h * 0.47, w * 0.32, '#fa058c', 0.3, h * 0.25);
   const k = min(w / 1440, h / 820),
     s = mobile ? min(w / 615, h / 820) : k;
   const fade = gradient(c, 0, y - h * 0.18, 0, y + h * 0.17, ['#08061a00', '#08061a75', '#08061a00']);
   c.fillStyle = fade;
   c.fillRect(0, y - h * 0.18, w, h * 0.35);
-  if (!mobile) {
+  if (split) {
+    rock(0.48 * w, 0.19 * h + cos(t) * 6 * s, 39 * s, 1 - t * 0.12, 3, '#a26cff');
+    rock(0.95 * w, 0.43 * h + sin(t) * 8 * s, 36 * s, t * 0.08, 4, '#ba70ff');
+    foe(0.49 * w, 0.52 * h + sin(t) * 10 * s, 25 * s, 2.6, 1, t);
+    foe(0.515 * w, 0.41 * h + cos(t) * 8 * s, 16 * s, 2.6, 1, t);
+    ship(0.34 * w, 0.73 * h + sin(t) * 6 * s, -0.43, 69 * s, t, 1 + thump * 0.04, true);
+  } else if (!mobile) {
     rock(0.162 * w, 0.237 * h + sin(t * 0.47) * 9 * s, 42 * s, t * 0.044 + 0.3, 5, '#9f58ff');
     rock(0.92 * w, 0.16 * h + cos(t * 0.83) * 6 * s, 17 * s, 1 - t * 0.12, 3, '#744aff');
     foe(0.092 * w, 0.402 * h + sin(t * 1.1) * 8 * s, 18 * s, 0.38, 1, t);

@@ -40,12 +40,16 @@ function stickRadius() {
   return clamp(min(w, h) * 0.09, 36, 54);
 }
 
+function moveSideAt(x) {
+  return oneThumb || x >= w / 2 === moveRight;
+}
+
 function startStick(id, x, y, center) {
-  const move = oneThumb || x >= w / 2 === moveRight;
+  const move = moveSideAt(x);
   if (move ? moveStick : aimStick) return;
   // The ring has a fixed origin. A drag elsewhere can still start under
   // the thumb, including anywhere in the arena in one-thumb mode.
-  const fixed = move && center && hypot(x - center.x, y - center.y) <= stickRadius() * 1.5;
+  const fixed = center && hypot(x - center.x, y - center.y) <= stickRadius() * 1.5;
   const stick = { id, x: fixed ? center.x : x, y: fixed ? center.y : y, dx: 0, dy: 0, fixed };
   if (move) moveStick = stick;
   else aimStick = stick;
@@ -144,7 +148,9 @@ function flightHint() {
 }
 
 function drawAimStick() {
-  if (oneThumb || (!aimStick && (game.t > 4 || game.practice >= 0 || game.finished))) return;
+  // Landscape has a persistent HUD control. Portrait uses a floating guide.
+  if (oneThumb || (touchUI && w > h)) return;
+  if (!aimStick && (game.t > 4 || game.practice >= 0 || game.finished)) return;
   const radius = stickRadius();
   const tint = '#ff86cf';
   c.save();

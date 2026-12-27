@@ -336,7 +336,7 @@ body[data-mode='over'] main > :not(canvas, #scan),
   inset: 0;
   text-shadow: 0 1px 8px #02031f;
 }
-#movePad {
+.thumbPad {
   display: none;
   position: absolute;
   --size: calc(3 * var(--reach));
@@ -356,11 +356,23 @@ body[data-mode='over'] main > :not(canvas, #scan),
 body.touch #movePad {
   display: block;
 }
-body.moveRight #movePad {
+body.moveRight #movePad,
+body:not(.moveRight) #aimPad {
   left: auto;
   right: max(var(--inset), env(safe-area-inset-right) + 8px);
 }
-#movePad svg {
+@media (orientation: landscape) {
+  body.touch:not(.oneThumb) #aimPad {
+    display: block;
+  }
+  .thumbPad {
+    bottom: max(
+      min(41dvh, clamp(156px, 22dvh, 225px)) - var(--size) / 2,
+      max(var(--vert), env(safe-area-inset-bottom)) + 64px
+    );
+  }
+}
+.thumbPad svg {
   width: 100%;
   fill: none;
   stroke: currentColor;
@@ -368,10 +380,12 @@ body.moveRight #movePad {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#moveCap {
+.thumbPad i {
   position: absolute;
   inset: 30%;
   border-radius: 50%;
+}
+#moveCap {
   border: 2px solid #b6ffff;
   background: radial-gradient(circle at 38% 27%, #bfffff 0%, #39f3ffbd 26%, #067cbac9 71%, #0e4285);
   box-shadow: 0 3px 5px #010621a6, 0 0 13px #0af5ff91, inset 0 0 7px #a5ffff;
@@ -380,7 +394,21 @@ body.moveRight #movePad {
   background: #08153969;
   box-shadow: inset 0 0 24px #15dbff5c, 0 0 12px #35f4ff4a;
 }
-#movePad b {
+#aimPad {
+  color: #ff92d5;
+  background: radial-gradient(circle, #7214536b 28%, #160a2bb5 62%, #bd23865e 75%);
+  box-shadow: inset 0 0 16px #ff36a53d, 0 0 18px #ff31b12e;
+}
+#aimCap {
+  border: 2px solid #ffd2f1;
+  background: radial-gradient(circle at 38% 27%, #ffe3fa 0%, #ff5fbfbd 26%, #c60c76c9 71%, #891160);
+  box-shadow: 0 3px 5px #010621a6, 0 0 13px #ff0aa891, inset 0 0 7px #ffb1dd;
+}
+#aimPad.engaged {
+  background: #380a2869;
+  box-shadow: inset 0 0 24px #ff17bc5c, 0 0 12px #ff359b4a;
+}
+.thumbPad b {
   position: absolute;
   left: 50%;
   bottom: -9px;
@@ -393,7 +421,11 @@ body.moveRight #movePad {
   background: #040e29ed;
   border: 1px solid #63f8ff61;
 }
-#hud:has(#boss:not([hidden]) .locked) #movePad {
+#aimPad b {
+  color: #ffc0e7;
+  border-color: #ff72c461;
+}
+#hud:has(#boss:not([hidden]) .locked) .thumbPad {
   opacity: 0.55;
 }
 #scorebox {
@@ -961,6 +993,12 @@ body.touch #panel .flat {
   #track {
     max-width: 28vw;
   }
+  #eq {
+    display: none;
+  }
+  #meta {
+    letter-spacing: 0.06em;
+  }
   #heatHud {
     font-size: 0.82em;
   }
@@ -1024,6 +1062,7 @@ body.touch #panel .flat {
 #start::after {
   display: none;
 }
+#viz::before,
 #viz::after {
   background: linear-gradient(
     to right,
@@ -1103,16 +1142,6 @@ body.touch #panel .flat {
   #viz::before {
     display: block;
   }
-  #viz::before {
-    background: linear-gradient(
-      to right,
-      #f209852e 0 15%,
-      transparent 15% 31%,
-      #ff298d80 31% 53%,
-      transparent 53% 69%,
-      #ff2799 69%
-    );
-  }
   h1 {
     top: 31%;
     width: min(94vw, 67vh);
@@ -1130,6 +1159,40 @@ body.touch #panel .flat {
     font-size: 1.13em;
     min-height: 3em;
   }
+}
+/* On a short, wide touch screen use the horizontal space for full-size buttons. */
+body.touch .wide h1 {
+  top: 45%;
+  left: 27%;
+  width: min(46vw, 99dvh);
+}
+body.touch .wide .choices {
+  top: 50%;
+  left: 73%;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  gap: min(1.6em, 4dvh);
+  font-size: clamp(10px, min(1.68vw, 3.16dvh), 15px);
+}
+body.touch .wide .primary {
+  min-height: min(44px, 13.5dvh);
+}
+body.touch .wide .selection {
+  min-height: 3.2em;
+  font-size: 1em;
+}
+@media (orientation: landscape) {
+  body.touch #listen {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  body.touch #music {
+    font-size: max(11px, 1em);
+  }
+}
+body.touch .wide #start::after,
+body.touch .wide #viz::before {
+  display: block;
 }
 @media (max-width: 420px) {
   #help {
@@ -1373,6 +1436,11 @@ body.touch #panel .flat {
     row-gap: 0.3em;
   }
   #panel:has(#changeLook:not([hidden])) #kicker {
+    display: none;
+  }
+}
+@media (max-height: 305px) and (orientation: landscape) {
+  #panel:has(#changeLook:not([hidden])) #aimTip {
     display: none;
   }
 }
