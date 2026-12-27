@@ -45,6 +45,8 @@ const code =
     'roads',
     'bosses',
     'boss-art',
+    'controls',
+    'powerups',
     'combat',
     'studio',
     'hangar',

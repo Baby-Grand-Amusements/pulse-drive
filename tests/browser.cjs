@@ -63,12 +63,37 @@ async function exercise(page, touch) {
       .map((font) => font.family);
   });
   for (const font of ['Orbitron', 'Oxanium']) assert.ok(loadedFonts.includes(font), 'Missing ' + font);
+  if (touch) {
+    await page.tap('#help');
+    assert.equal(await page.getAttribute('#twinTouch', 'aria-pressed'), 'true');
+    await page.tap('#singleTouch');
+    assert.equal(await page.textContent('#moveTouch'), 'Drag anywhere');
+    await page.tap('#close');
+  } else {
+    await page.click('#controlBar #trackpadAim');
+  }
+  await page.reload();
+  await mode('title');
+  if (!touch) assert.equal(await page.getAttribute('#trackpadAim', 'aria-pressed'), 'true');
   await activate('Enter', '#start');
   await mode('play');
   await checkAnimation(page);
+  const tracking = page.locator('#space.tracking');
+  if (!touch) {
+    await page.mouse.move(852, 334);
+    await tracking.waitFor({ state: 'attached' });
+    await tracking.waitFor({ state: 'detached' });
+  }
   await activate('Space', '#pulse');
   await page.locator('#pulse.cool').waitFor();
   await pause();
+  if (touch) {
+    assert.equal(await page.getAttribute('#singleTouch', 'aria-pressed'), 'true');
+    await page.tap('#twinTouch');
+  } else {
+    await page.click('#autoAim');
+    assert.equal(await page.getAttribute('#autoAim', 'aria-pressed'), 'true');
+  }
   await activate('e', '#showRecipes');
   await page.locator('#recipeBook[open] #recipeList article').first().waitFor();
   assert.match(await page.textContent('#recipeList'), /Laser choir/i);
@@ -76,6 +101,17 @@ async function exercise(page, touch) {
   await page.locator('#recipeBook').waitFor({ state: 'hidden' });
   await activate('p', '#accept');
   await page.locator('#panel').waitFor({ state: 'hidden' });
+  if (!touch) {
+    await page.mouse.move(955, 354);
+    assert.equal(await tracking.count(), 0);
+    await page.mouse.down();
+    await tracking.waitFor({ state: 'attached' });
+    await page.mouse.up();
+    await tracking.waitFor({ state: 'detached' });
+    await page.keyboard.press('q');
+    await page.mouse.move(640, 220);
+    await tracking.waitFor({ state: 'attached' });
+  }
   await activate('Shift', '#skill');
   await page.locator('#skill.cool').waitFor();
   await home();
@@ -111,9 +147,45 @@ async function exercise(page, touch) {
   await mode('title');
 }
 
+async function tabletControls(page) {
+  await page.goto(game);
+  await page.tap('#start');
+  const cdp = await page.context().newCDPSession(page);
+  const drag = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await drag('touchStart', { id: 1, x: 110, y: 800 }, { id: 2, x: 690, y: 800 });
+  await drag('touchMove', { id: 1, x: 180, y: 800 }, { id: 2, x: 690, y: 740 });
+  await drag('touchEnd');
+  await page.setViewportSize({ width: 1180, height: 820 });
+  const [skill, pulse] = await Promise.all(
+    ['#skill', '#pulse'].map((s) => page.locator(s).boundingBox())
+  );
+  assert.ok(skill.x > 590 && pulse.x + pulse.width <= 1180);
+  assert.ok(skill.height >= 44 && pulse.height >= 44);
+  // Hold the movement stick while tapping Dash with the other thumb.
+  const move = { id: 1, x: 185, y: 530 };
+  await drag('touchStart', { id: 1, x: 130, y: 540 });
+  await drag('touchMove', move);
+  await drag('touchStart', move, { id: 2, x: skill.x + skill.width / 2, y: skill.y + skill.height / 2 });
+  await page.locator('#skill.cool').waitFor();
+  await drag('touchEnd');
+  await page.keyboard.press('i');
+  await page.keyboard.press('Escape');
+  await page.locator('#panel[open] #aimModes').waitFor();
+  await page.tap('#accept');
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.tap('#pause');
+  await page.locator('#panel[open] #touchModes').waitFor();
+  const bounds = await page.locator('#accept').boundingBox();
+  assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 320, 'Resume must be visible in landscape');
+  await page.tap('#accept');
+  await page.tap('#pulse');
+  await page.locator('#pulse.cool').waitFor();
+}
+
 for (const [name, width, height, touch] of [
   ['keyboard', 1280, 720, false],
   ['touch', 320, 568, true],
+  ['tablet', 820, 1180, true],
 ]) {
   test('standalone game offline — ' + name, async (t) => {
     const browser = await chromium.launch();
@@ -134,7 +206,8 @@ for (const [name, width, height, touch] of [
         problems.push('External request: ' + url.slice(0, 200));
     });
     try {
-      await exercise(page, touch);
+      if (name === 'tablet') await tabletControls(page);
+      else await exercise(page, touch);
       assert.equal(problems.length, 0, 'Errors while playing offline');
     } catch (error) {
       const screenshot = path.join('test-results', name + '.png');
