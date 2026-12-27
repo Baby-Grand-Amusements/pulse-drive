@@ -53,7 +53,7 @@ function freshGame(practice = -1) {
     t: 0,
     shake: 0,
     damage: 0,
-    previousBeat: 1,
+    previousBeat: null,
     hitDelay: 0,
     finished: 0,
     oldRecord: record,
@@ -527,6 +527,34 @@ function projectiles(dt) {
   }
   pickups = pickups.filter((p) => p.t > 0);
 }
+// Pauses, preview screens and fresh playback can move the audio clock
+// independently of combat. Start a fresh warning window on return.
+function resetCombatBeat() {
+  if (!game) return;
+  game.previousBeat = null;
+  const b = game.boss;
+  if (b?.charge && !b.charge.active) b.charge.at = b.count + 2;
+}
+function consumeCombatBeat() {
+  const previous = game.previousBeat;
+  game.previousBeat = beatPosition;
+  if (previous === null) return false;
+  const elapsed = floor(beatPosition) - floor(previous);
+  if (elapsed <= 0) return false;
+
+  const b = game.boss;
+  const releaseDue = b?.charge && !b.charge.active && b.count + elapsed >= b.charge.at;
+  // A single boundary counts even if the fractional phase increased. Only
+  // release a lock in the downbeat window, and never start a late warning.
+  if (elapsed === 1 && beat <= 0.5 && (!releaseDue || onDownbeat())) return true;
+  // Advance the pattern without replaying missed attacks on recovery.
+  game.beats += elapsed;
+  if (b && !b.dead && game.waveTime >= 1.25) {
+    b.count += elapsed;
+    b.charge = null;
+  }
+  return false;
+}
 function update(dt) {
   if (game.offer) return;
   game.t += dt;
@@ -556,8 +584,7 @@ function update(dt) {
     if (game.finished <= 0) endRun();
     return;
   }
-  const cross = beat < game.previousBeat;
-  game.previousBeat = beat;
+  const cross = consumeCombatBeat();
   game.delay -= dt;
   game.hitDelay -= dt;
   if (!game.transition) game.chain -= dt;

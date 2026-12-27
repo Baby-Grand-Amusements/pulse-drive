@@ -48,7 +48,8 @@ test('boss cadence follows the beat at different tempos, including in silence', 
       player.immune=100;
       game.boss.hp=1e5;
       for(let i=0;i<480;i++){
-        beat=(((i/120)*bpm)/60)%1;
+        sceneTime=i/120;
+        analyse(1/120);
         update(1/120);
       }
       const expected=floor((479/120)*tempo/60)-Math.ceil(1.25*tempo/60);

@@ -222,7 +222,7 @@ function chooseUpgrade(index) {
   }
   if (id === 'chain' && game.streak) game.chain = chainTime();
   player.immune = max(1, player.immune);
-  game.previousBeat = beat;
+  resetCombatBeat();
   player.heavy = rank('heavy');
   cleanInput();
   $('draftPanel').close();

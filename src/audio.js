@@ -16,6 +16,7 @@ let ac,
 let muted = get('mute', '0') === '1',
   playing = false,
   loading = 0,
+  beatPosition = 0,
   beat = 0,
   thump = 0,
   bass = 0,
@@ -137,6 +138,7 @@ function runTrack() {
   if (!playing || !track || source) return;
   const start = ac.currentTime + 0.025;
   started = start - offset;
+  resetCombatBeat();
   source = connectLoop(audible, track, start, max(0, offset - trackOrigin));
   if (choice !== -1) return;
   // Let the first track start immediately. The others join silently in phase.
@@ -261,7 +263,6 @@ async function selectTrack(file, index = -1) {
     choice = custom ? -2 : index;
     audible = custom ? -2 : max(0, index);
     [bpm, downbeat] = timing;
-    setMute(false);
     play(true);
   } catch {
     if (id === loading) note('Could not read this track. Try MP3 or WAV.');
@@ -314,9 +315,19 @@ function tempoOf(buffer) {
 }
 function analyse(dt) {
   mixStep();
-  const live = playing && source,
-    t = live ? (custom ? musicTime() % track.duration : musicTime()) : sceneTime;
-  beat = (((t - (live ? downbeat : 0)) * bpm) / 60 + 1e4) % 1;
+  const live = playing && source;
+  const t = live ? musicTime() : sceneTime;
+  // Preserve the whole beat for combat and the fractional phase for visuals.
+  // A local loop can end partway through a beat. Count the onsets in each
+  // completed loop, then align the phase with the current pass through it.
+  if (live && custom) {
+    const loops = floor(t / track.duration);
+    const beatsPerLoop = Math.ceil(((track.duration - downbeat) * bpm) / 60);
+    beatPosition = loops * beatsPerLoop + (((t % track.duration) - downbeat) * bpm) / 60;
+  } else {
+    beatPosition = ((t - (live ? downbeat : 0)) * bpm) / 60;
+  }
+  beat = beatPosition - floor(beatPosition);
   thump = exp(-beat * 6.8);
   if (live) {
     analyser.getByteFrequencyData(levels);
