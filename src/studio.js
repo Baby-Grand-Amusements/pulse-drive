@@ -281,6 +281,7 @@ function closeStudio(commit, keepMusic = false) {
   lastScene = -1;
   if (stopped && ac) ac.suspend().catch(() => {});
   studio.close();
+  resetCombatBeat();
   cleanInput();
   wake();
   lastFrame = performance.now();

@@ -153,6 +153,7 @@ function hidePanel() {
   if (panel.open) panel.close();
   which = '';
   if (stopped) {
+    resetCombatBeat();
     stopped = false;
     lastFrame = performance.now();
     if (ac) ac.resume().catch(() => {});
@@ -234,10 +235,7 @@ $('viz').onclick = startViz;
 $('back').onclick = goBack;
 $('prev').onclick = () => cycle(-1);
 $('next').onclick = () => cycle(1);
-$('listen').onclick = () => {
-  if (!playing) setMute(false);
-  play(!playing);
-};
+$('listen').onclick = () => play(!playing);
 const jukebox = $('jukebox');
 function openMusic() {
   releaseDrive();

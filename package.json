@@ -1,6 +1,6 @@
 {
   "name": "pulse-drive",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "A beat-driven arcade roguelike with evolving ships and a standalone music visualizer.",
   "repository": "github:dills122/pulse-drive",
