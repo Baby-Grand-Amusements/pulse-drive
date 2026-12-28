@@ -304,6 +304,9 @@ async function tabletControls(page) {
     await page.locator('#panel').evaluate((p) => p.scrollHeight <= p.clientHeight + 1),
     'All pause actions should fit in landscape'
   );
+  await page.tap('#close', { timeout: 3000 });
+  await page.locator('#panel').waitFor({ state: 'hidden' });
+  await page.tap('#pause');
   await page.tap('#moveRight');
   await page.tap('#accept');
   const right = await joystick.boundingBox();

@@ -542,6 +542,7 @@ dialog::backdrop {
 }
 #close {
   position: absolute;
+  z-index: 1; /* the scoreboard's panel reaches under it */
   right: 1em;
   top: 1em;
   width: 2.3em;
