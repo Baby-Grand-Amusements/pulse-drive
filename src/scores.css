@@ -18,9 +18,3 @@ score-panel::part(me) {
 #panel:has([layout='side']:not([no-scores])) {
   width: 58em;
 }
-/* Scorecade keeps the result in place while the scores scroll beside it. Below it, they would scroll
-   through it. And alone, as in the pause screen, it would only get the left half. */
-:is([layout='stack'], [no-scores])::part(content) {
-  position: static;
-  grid-column: 1 / -1;
-}
