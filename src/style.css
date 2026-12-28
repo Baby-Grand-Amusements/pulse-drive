@@ -37,6 +37,7 @@ main {
   overflow: hidden;
   isolation: isolate;
   touch-action: none;
+  -webkit-touch-callout: none;
 }
 canvas,
 #scan {
@@ -298,6 +299,7 @@ body[data-mode='over'] main > :not(canvas, #scan),
   transform: rotate(180deg);
 }
 #toast {
+  pointer-events: none;
   position: absolute;
   top: 15%;
   left: 50%;
@@ -315,11 +317,116 @@ body[data-mode='over'] main > :not(canvas, #scan),
 #toast:empty {
   display: none;
 }
+#soundRetry {
+  position: absolute;
+  top: max(16%, 76px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0.6em 1em;
+  gap: 0.7em;
+  color: var(--ice);
+  background: #080929f2;
+  border: 1px solid #63f8ffad;
+  border-radius: 8px;
+}
 #hud {
   pointer-events: none;
   position: absolute;
   inset: 0;
   text-shadow: 0 1px 8px #02031f;
+}
+.thumbPad {
+  display: none;
+  position: absolute;
+  --size: calc(3 * var(--reach));
+  --inset: max(22px, min(23vw, 140px) - var(--size) / 2);
+  bottom: max(
+    min(41vh, clamp(156px, 22vh, 225px)) - var(--size) / 2,
+    env(safe-area-inset-bottom) + 52px
+  );
+  left: max(var(--inset), env(safe-area-inset-left) + 8px);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  color: var(--ice);
+  background: radial-gradient(circle, #0d28576b 28%, #080b28b5 62%, #137bb65e 75%);
+  box-shadow: inset 0 0 16px #0bdcfa3d, 0 0 18px #31eaff2e;
+}
+body.touch #movePad {
+  display: block;
+}
+body.moveRight #movePad,
+body:not(.moveRight) #aimPad {
+  left: auto;
+  right: max(var(--inset), env(safe-area-inset-right) + 8px);
+}
+@media (orientation: landscape) {
+  body.touch:not(.oneThumb) #aimPad {
+    display: block;
+  }
+  .thumbPad {
+    bottom: max(
+      min(41dvh, clamp(156px, 22dvh, 225px)) - var(--size) / 2,
+      max(var(--vert), env(safe-area-inset-bottom)) + 64px
+    );
+  }
+}
+.thumbPad svg {
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.thumbPad i {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+}
+#moveCap {
+  border: 2px solid #b6ffff;
+  background: radial-gradient(circle at 38% 27%, #bfffff 0%, #39f3ffbd 26%, #067cbac9 71%, #0e4285);
+  box-shadow: 0 3px 5px #010621a6, 0 0 13px #0af5ff91, inset 0 0 7px #a5ffff;
+}
+#movePad.engaged {
+  background: #08153969;
+  box-shadow: inset 0 0 24px #15dbff5c, 0 0 12px #35f4ff4a;
+}
+#aimPad {
+  color: #ff92d5;
+  background: radial-gradient(circle, #7214536b 28%, #160a2bb5 62%, #bd23865e 75%);
+  box-shadow: inset 0 0 16px #ff36a53d, 0 0 18px #ff31b12e;
+}
+#aimCap {
+  border: 2px solid #ffd2f1;
+  background: radial-gradient(circle at 38% 27%, #ffe3fa 0%, #ff5fbfbd 26%, #c60c76c9 71%, #891160);
+  box-shadow: 0 3px 5px #010621a6, 0 0 13px #ff0aa891, inset 0 0 7px #ffb1dd;
+}
+#aimPad.engaged {
+  background: #380a2869;
+  box-shadow: inset 0 0 24px #ff17bc5c, 0 0 12px #ff359b4a;
+}
+.thumbPad b {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  color: #a5fdff;
+  font: 900 clamp(10px, 1.6vmin, 13px) Orbitron, sans-serif;
+  letter-spacing: 0.13em;
+  padding: 0.32em 0.65em;
+  border-radius: 5px;
+  background: #040e29ed;
+  border: 1px solid #63f8ff61;
+}
+#aimPad b {
+  color: #ffc0e7;
+  border-color: #ff72c461;
+}
+#hud:has(#boss:not([hidden]) .locked) .thumbPad {
+  opacity: 0.55;
 }
 #scorebox {
   display: block;
@@ -392,6 +499,9 @@ body[data-mode='over'] main > :not(canvas, #scan),
   color: #9a91cf;
 }
 #power {
+  display: grid;
+  justify-items: end;
+  gap: 0.45em;
   position: absolute;
   right: var(--edge);
   bottom: var(--vert);
@@ -445,6 +555,10 @@ h2 {
   letter-spacing: 0.035em;
   margin: 0.25em 0 0.7em;
   transform: skewX(-10deg);
+}
+/* The static heading receives focus to announce the guide and keep it at the top. */
+#heading:focus {
+  outline: none;
 }
 #guide {
   text-align: left;
@@ -517,17 +631,22 @@ body:is([data-mode='viz'], [data-mode='ride']) .corner {
 .primary:active {
   transform: translateY(3px) scale(0.98);
 }
-@media (pointer: coarse) {
-  .desktop,
-  #pulse kbd {
-    display: none !important;
-  }
-  .mobile {
-    display: flex !important;
-  }
-  #pulse {
-    font-size: 1.15em;
-  }
+body.touch .desktop,
+body.touch #actions kbd {
+  display: none !important;
+}
+body.touch .mobile {
+  display: flex !important;
+}
+body.touch #tools .square {
+  min-height: 44px;
+  min-width: 44px;
+}
+body.touch #panel #close,
+body.touch #help,
+body.touch #panel .flat {
+  min-height: 44px;
+  min-width: 44px;
 }
 @media (max-aspect-ratio: 1/1) {
   :root {
@@ -874,6 +993,12 @@ body:is([data-mode='viz'], [data-mode='ride']) .corner {
   #track {
     max-width: 28vw;
   }
+  #eq {
+    display: none;
+  }
+  #meta {
+    letter-spacing: 0.06em;
+  }
   #heatHud {
     font-size: 0.82em;
   }
@@ -937,6 +1062,7 @@ body:is([data-mode='viz'], [data-mode='ride']) .corner {
 #start::after {
   display: none;
 }
+#viz::before,
 #viz::after {
   background: linear-gradient(
     to right,
@@ -1016,16 +1142,6 @@ body:is([data-mode='viz'], [data-mode='ride']) .corner {
   #viz::before {
     display: block;
   }
-  #viz::before {
-    background: linear-gradient(
-      to right,
-      #f209852e 0 15%,
-      transparent 15% 31%,
-      #ff298d80 31% 53%,
-      transparent 53% 69%,
-      #ff2799 69%
-    );
-  }
   h1 {
     top: 31%;
     width: min(94vw, 67vh);
@@ -1044,8 +1160,288 @@ body:is([data-mode='viz'], [data-mode='ride']) .corner {
     min-height: 3em;
   }
 }
+/* On a short, wide touch screen use the horizontal space for full-size buttons. */
+body.touch .wide h1 {
+  top: 45%;
+  left: 27%;
+  width: min(46vw, 99dvh);
+}
+body.touch .wide .choices {
+  top: 50%;
+  left: 73%;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  gap: min(1.6em, 4dvh);
+  font-size: clamp(10px, min(1.68vw, 3.16dvh), 15px);
+}
+body.touch .wide .primary {
+  min-height: min(44px, 13.5dvh);
+}
+body.touch .wide .selection {
+  min-height: 3.2em;
+  font-size: 1em;
+}
+@media (orientation: landscape) {
+  body.touch #listen {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  body.touch #music {
+    font-size: max(11px, 1em);
+  }
+}
+body.touch .wide #start::after,
+body.touch .wide #viz::before {
+  display: block;
+}
 @media (max-width: 420px) {
   #help {
     font-size: 0.83em;
+  }
+}
+
+#space.tracking {
+  cursor: none;
+}
+#power span {
+  display: block;
+  color: var(--tint);
+  min-width: 8.8em;
+  padding: 0.36em 0.6em 0.48em;
+  border-radius: 0.26em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(var(--tint), var(--tint)) bottom left / var(--time) 2px no-repeat, #070826d9;
+}
+#aimOptions {
+  margin: 1.2em 0;
+  border-top: 1px solid #8886ff47;
+  padding-top: 0.95em;
+}
+.modes {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 0.86em;
+  letter-spacing: 0.065em;
+}
+.modes button {
+  flex: 1 0 auto;
+  padding: 0.74em 0.52em;
+  border-radius: 0.35em;
+  gap: 0.4em;
+  font-size: 0.97em;
+  letter-spacing: 0.045em;
+  background: #11112de0;
+  color: #c2c6f1;
+  border: 1px solid #767ab05c;
+}
+.modes button[aria-pressed='true'] {
+  color: var(--ice);
+  border-color: #57f9ffbd;
+  background: #103348;
+}
+.modes button:hover {
+  border-color: #fff;
+}
+#touchModes button,
+#moveSide button {
+  min-height: 44px;
+}
+#moveSide {
+  margin-top: 0.55em;
+}
+#moveSide span {
+  margin-right: auto;
+  color: #c1c7ec;
+}
+#moveSide button {
+  flex: 0 0 29%;
+}
+#controlBar #moveSide {
+  display: none !important;
+}
+#controlBar {
+  align-items: center;
+  gap: 1.6em;
+}
+#controlBar #aimOptions {
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+#controlBar #aimTip {
+  display: none;
+}
+@media (max-width: 990px), (max-height: 550px) {
+  #controlBar #aimOptions {
+    display: none;
+  }
+}
+#aimTip {
+  margin-top: 0.68em;
+  text-align: left;
+  color: #bfc5ea;
+  text-transform: none;
+  font-size: 0.9em;
+  line-height: 1.4;
+  min-height: 2.8em;
+}
+#panel:has(#guide:not([hidden])) {
+  width: 55em;
+  padding: 1.85em 2.2em 1.35em;
+}
+#guide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.4em;
+}
+#guide h3 {
+  font: 900 1em Orbitron, sans-serif;
+  color: var(--ice);
+  letter-spacing: 0.065em;
+  margin: 0.5em 0;
+}
+#guide p {
+  margin: 0.65em 0;
+  line-height: 1.4;
+}
+#guide .bind {
+  min-height: 2.8em;
+}
+#guide #aimOptions {
+  margin: 0.9em 0 0.3em;
+  padding: 0;
+  border: none;
+}
+.boostInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  padding: 0.6em;
+  margin-bottom: 0.57em;
+  background: linear-gradient(110deg, #411b49, #16112e);
+  border: 1px solid #fc70d246;
+  border-radius: 0.55em;
+  color: #ff76d4;
+}
+.boostInfo.halo {
+  color: #5affe0;
+  background: linear-gradient(110deg, #103945, #11152f);
+  border-color: #5affe046;
+  margin-bottom: 1.15em;
+}
+.boostInfo svg {
+  width: 3.3em;
+  height: 3.3em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 0.32em currentColor);
+}
+.boostInfo strong {
+  letter-spacing: 0.07em;
+  font: 900 0.9em Orbitron, sans-serif;
+}
+.boostInfo small {
+  float: right;
+}
+#guide .boostInfo p {
+  margin: 0.18em 0 0;
+  color: #eef0ff;
+  font-size: 0.92em;
+}
+@media (max-width: 740px) {
+  #panel:has(#guide:not([hidden])) {
+    width: 32em;
+    padding: 1.5em;
+  }
+  #guide {
+    grid-template-columns: 1fr;
+    gap: 0.85em;
+  }
+}
+@media (max-width: 440px) {
+  #aimModes svg { display: none; }
+  #panel:has(#guide:not([hidden])) h2 {
+    font-size: 6vw;
+  }
+}
+/* Keep Resume and the control scheme in view on a sideways phone. */
+@media (min-width: 520px) and (max-height: 560px) and (orientation: landscape) {
+  #panel[open]:has(#changeLook:not([hidden])) {
+    width: min(59em, 94vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+    padding: 1em 1.5em;
+  }
+  #panel:has(#changeLook:not([hidden])) #card {
+    display: grid;
+    gap: 0.45em 1.5em;
+    grid-template-columns: 0.94fr 1.06fr;
+    grid-template-areas:
+      'kicker kicker'
+      'title title'
+      'summary input'
+      'summary resume'
+      'links links';
+    align-items: center;
+  }
+  #kicker { grid-area: kicker; }
+  #heading { grid-area: title; margin: 0 0 0.2em; }
+  #summary { grid-area: summary; }
+  #stats { margin-bottom: 0.6em; }
+  #panel:has(#changeLook:not([hidden])) #aimOptions {
+    grid-area: input;
+    padding: 0;
+    border: none;
+    margin: 0;
+  }
+  #panel:has(#changeLook:not([hidden])) #accept {
+    grid-area: resume;
+    margin: 0 auto;
+    min-height: 44px;
+  }
+  #panel:has(#changeLook:not([hidden])) #panelLinks {
+    grid-area: links;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    border-top: 1px solid #8886ff47;
+    margin-top: 0.45em;
+  }
+  #panel #panelLinks button {
+    margin: auto;
+  }
+  #aimModes svg { display: none; }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  #panel:has(#changeLook:not([hidden])) #panelLinks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #panelLinks #moreBosses[hidden] + #home {
+    grid-column: 1 / -1;
+  }
+  #panel #aimOptions {
+    margin-block: 0.6em;
+  }
+  #panel #stats {
+    margin-bottom: 0.6em;
+  }
+}
+@media (max-height: 355px) and (orientation: landscape) {
+  #panel[open]:has(#changeLook:not([hidden])) {
+    padding-block: 0.65em;
+  }
+  #panel:has(#changeLook:not([hidden])) #card {
+    row-gap: 0.3em;
+  }
+  #panel:has(#changeLook:not([hidden])) #kicker {
+    display: none;
+  }
+}
+@media (max-height: 305px) and (orientation: landscape) {
+  #panel:has(#changeLook:not([hidden])) #aimTip {
+    display: none;
   }
 }

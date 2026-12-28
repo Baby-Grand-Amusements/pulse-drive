@@ -288,7 +288,7 @@
     padding: 0.95em;
   }
 }
-@media (max-width: 700px), (pointer: coarse) {
+@media (max-width: 700px) {
   #actions button kbd {
     display: none;
   }
@@ -297,6 +297,56 @@
     min-height: 3.9em;
     padding: 0.63em 0.72em;
     font-size: 1em;
+  }
+}
+/* Keep the action buttons within thumb reach in both orientations. */
+body.touch #actions {
+  transform: none;
+  left: auto;
+  right: max(var(--edge), env(safe-area-inset-right));
+  bottom: max(var(--vert), env(safe-area-inset-bottom));
+  gap: 8px;
+}
+body.touch #actions button {
+  min-width: clamp(66px, 19vw, 106px);
+  min-height: clamp(48px, 6.5vh, 62px);
+  padding: 0.48em 0.6em;
+  font-size: clamp(11px, 0.96em, 14px);
+  touch-action: none;
+}
+body.touch #power {
+  right: max(var(--edge), env(safe-area-inset-right));
+  bottom: calc(max(var(--vert), env(safe-area-inset-bottom)) + clamp(48px, 6.5vh, 62px) + 10px);
+}
+body.touch.moveRight #actions,
+body.touch.moveRight #power {
+  left: max(var(--edge), env(safe-area-inset-left));
+  right: auto;
+  justify-items: start;
+}
+body.touch.moveRight #heatHud {
+  right: max(var(--edge), env(safe-area-inset-right));
+  left: auto;
+}
+/* Wrap pickup timers between the streak meter and abilities, below both sticks. */
+@media (orientation: landscape) {
+  body.touch #actions button {
+    min-width: clamp(76px, 14vw, 106px);
+  }
+  body.touch #hud #power {
+    --abilities: calc(2 * clamp(76px, 14vw, 106px) + 18px);
+    --meter: 13em;
+    left: calc(max(var(--edge), env(safe-area-inset-left)) + var(--meter));
+    right: calc(max(var(--edge), env(safe-area-inset-right)) + var(--abilities));
+    bottom: max(var(--vert), env(safe-area-inset-bottom));
+    display: flex;
+    flex-wrap: wrap-reverse;
+    justify-content: center;
+    font-size: clamp(9px, 0.9em, 14px);
+  }
+  body.touch.moveRight #hud #power {
+    left: calc(max(var(--edge), env(safe-area-inset-left)) + var(--abilities));
+    right: calc(max(var(--edge), env(safe-area-inset-right)) + var(--meter));
   }
 }
 @media (max-width: 630px) {
