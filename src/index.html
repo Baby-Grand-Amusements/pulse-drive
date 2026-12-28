@@ -89,7 +89,7 @@
 </main>
 <dialog id="panel" aria-labelledby="heading">
  <button class="square" aria-label="Close" id="close"><svg><use href="#i-close"/></svg></button>
- <div id="card">
+ <score-panel id="card">
  <div class="tag" id="kicker"></div>
  <h2 id="heading"></h2>
  <div id="guide">
@@ -109,17 +109,13 @@
   <details id="buildInfo"><summary id="buildName"></summary><div id="buildItems"></div></details>
   <div id="nextUpgrade"></div>
   <button class="recipeButton" title="View evolutions (E)" id="showRecipes">Evolutions</button></div>
- <button class="primary" id="accept"><span id="acceptText">Resume</span></button>
+ <button class="primary" id="accept" autofocus><span id="acceptText">Resume</span></button>
  <button class="flat" id="swapShip" hidden><svg><use href="#i-dash"/></svg>Change ship</button>
  <button class="flat" id="changeLook"><svg><use href="#i-layers"/></svg>Game maps</button>
  <button class="flat" id="changeSong"><svg><use href="#i-list"/></svg>Soundtrack</button>
  <button class="flat" id="moreBosses" hidden>Choose boss</button>
  <button class="flat" id="home">Main menu</button>
- </div>
- <div id="ranks">
-  <score-entry game="pulse-drive"></score-entry>
-  <score-board game="pulse-drive" board="score" rows="5"></score-board>
- </div>
+ </score-panel>
 </dialog>
 <dialog id="draftPanel" aria-labelledby="draftTitle" aria-describedby="draftTips">
  <header>
@@ -185,6 +181,7 @@
   <button id="applyLook">Use map</button>
  </section>
 </dialog>
+<script id="scorecade">__SCORECADE__</script>
 <script>
 (() => {
 'use strict';
