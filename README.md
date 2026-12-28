@@ -137,7 +137,7 @@ Open `dist/index.html` directly in a browser. The standalone file contains the s
 - `src/upgrades.js` deals cards. `src/evolutions.js` defines the recipes and special effects, and `src/draft.js` renders the cards and guide.
 - `src/audio.js` manages Web Audio playback, analysis and transitions.
 - `src/studio.js` controls scene selection. The renderers include Canvas and WebGL effects.
-- `vendor/` holds a built copy of the scoreboard library, which has its own repository. To update it, run `npm run build` there and copy `dist/shwimp-scores.js`. That repository's browser tests also play this game.
+- The scoreboard is [Scorecade](https://www.npmjs.com/package/scorecade). `src/ui.js` sets it up and `src/scores.css` gives it the game's colors. The build puts it into the standalone file.
 - The seeded simulations in `tests/` check boss timing, phase changes, rewards, draft rules, combat effects, combinations and replay resets.
 
 ## Deployment
@@ -146,4 +146,4 @@ Open `dist/index.html` directly in a browser. The standalone file contains the s
 
 ## Credits and license
 
-The [MIT license](LICENSE) covers the original game code and build script. The [asset notice](NOTICE.md) covers the music, artwork, logo and screenshots. Orbitron and Oxanium are included under the SIL Open Font License 1.1. The scoreboard library, shwimp-scores, uses the MIT license.
+The [MIT license](LICENSE) covers the original game code and build script. The [asset notice](NOTICE.md) covers the music, artwork, logo and screenshots. Orbitron and Oxanium are included under the SIL Open Font License 1.1. The scoreboard library, Scorecade, uses the MIT license.

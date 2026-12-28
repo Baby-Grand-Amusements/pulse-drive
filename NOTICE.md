@@ -9,5 +9,5 @@ by their respective owners. Please obtain permission for reuse.
 
 The original soundtrack includes four instrumental tracks made with Sound.
 Orbitron and Oxanium are distributed under the SIL Open Font License 1.1.
-The scoreboard library, shwimp-scores, uses the MIT license.
+The scoreboard library, Scorecade, uses the MIT license.
 Their licenses follow the game license in the standalone HTML file.

@@ -1,27 +1,5 @@
-/* A finished run shows the scoreboard beside the result, or below it on an upright screen.
-   It opens complete: laid out first, and seen once the scoreboard has drawn what it has. */
-#panel.later,
-#panel.later::backdrop {
-  visibility: hidden;
-}
-#ranks {
-  display: none;
-}
-#panel.ranked {
-  width: 58em;
-}
-#panel.ranked[open] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2.2em;
-}
-#panel.ranked #ranks {
-  display: grid;
-  align-content: start;
-  gap: 0.8em;
-}
-score-board,
-score-entry {
+/* A finished run shows the scoreboard beside the result, or below it on an upright screen. */
+score-panel {
   --score-font: Oxanium, sans-serif;
   --score-size: max(0.95em, 14px);
   --score-text: #f6fbff;
@@ -30,40 +8,13 @@ score-entry {
   --score-line: #4b3f8c;
   --score-accent: #63f8ff;
   --score-on-accent: #06061b;
-  --score-radius: 0.5em;
-  --score-gap: 0.8em;
-  text-align: left;
 }
-score-board::part(me) {
+score-panel::part(me) {
   background: #ff329538;
 }
-@media (max-aspect-ratio: 1/1) {
-  #panel.ranked {
-    width: 34em;
-  }
-  #panel.ranked[open] {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.2em;
-  }
-  /* As tall as with the name form open, so the panel keeps still when that closes. */
-  #panel.ranked #ranks {
-    min-height: 27em;
-  }
+#panel:has([waiting]) {
+  visibility: hidden;
 }
-/* The scoreboard scrolls. The result and its buttons stay put. */
-@media (max-height: 530px) and (orientation: landscape) {
-  #panel.ranked {
-    height: 94dvh;
-  }
-  #panel.ranked #card {
-    position: sticky;
-    top: 0;
-    align-self: start;
-  }
-}
-/* Phones zoom in on anything smaller when it is tapped. */
-@media (pointer: coarse) {
-  score-entry::part(input) {
-    font-size: 16px;
-  }
+#panel:has([layout='side']:not([no-scores])) {
+  width: 58em;
 }

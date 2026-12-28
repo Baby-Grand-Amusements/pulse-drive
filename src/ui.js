@@ -5,9 +5,14 @@ let lastFrame = 0,
   skyTimer,
   needsRedraw = false;
 const panel = $('panel');
-// The shared scoreboard. Offline, a run waits on this device and the game carries on as usual.
-const scores = ShwimpScores.create({ game: 'pulse-drive' }),
-  scoreboard = document.querySelector('score-board');
+// The shared scoreboard. Without it or a connection, the game plays the same. The address stays fixed:
+// if a link could change it, that link could collect players' keys.
+const scores = globalThis.Scorecade?.createScores({
+  game: 'pulse-drive',
+  boards: { score: { name: 'High score' } },
+  url: 'https://scores.shwimp.dev',
+  savedAs: 'shwimp-scores:v1', // where the library before Scorecade kept its players
+});
 let flight = null;
 
 for (const kind of powerKinds) {
@@ -146,6 +151,8 @@ function resize() {
       beam.y *= h / oh;
       beam.y2 *= h / oh;
     }
+  $('results').setAttribute('layout', w > h ? 'side' : 'stack');
+  $('results').setAttribute('rows', w > h ? 5 : 3);
   needsRedraw = true;
   if (!sky) makeSky();
   else {
@@ -172,10 +179,8 @@ function uiMode(name) {
 function menu() {
   hidePanel();
   if ($('draftPanel').open) $('draftPanel').close();
-  if (game) {
-    writeBest();
-    sendScore();
-  }
+  if (game) writeBest();
+  sendScore();
   game = null;
   uiMode('title');
 }
@@ -183,7 +188,7 @@ function begin(practice = -1) {
   hidePanel();
   uiMode('play');
   freshGame(practice);
-  flight = practice < 0 ? scores.start() : null;
+  flight = practice < 0 ? scores?.start() : null;
   play(true);
   sound('start');
 }
@@ -198,16 +203,6 @@ function writeBest() {
 function sendScore() {
   flight?.finish({ score: game.score });
   flight = null;
-}
-// Fetches the scoreboard while the ship is still blowing up, so it is there when the panel opens.
-function readyScores() {
-  if (!flight) return;
-  sendScore();
-  const period = scoreboard.getAttribute('period') ?? 'today',
-    limit = matchMedia('(max-aspect-ratio: 1/1)').matches ? 3 : 5; // upright, it goes below the result
-  scoreboard.setAttribute('rows', limit);
-  const stop = scores.watch('score', { period, limit }, () => {});
-  setTimeout(stop, 2000); // by then the panel is open and the scoreboard does this itself
 }
 function endRun() {
   writeBest();
@@ -276,18 +271,13 @@ function openPanel(kind) {
       ? 'Rematch'
       : 'Play again'
     : 'Resume';
-  const ranked = over && !training;
-  panel.classList.toggle('ranked', ranked);
-  panel.classList.toggle('later', ranked);
+  $('results').toggleAttribute('no-scores', !scores || !over || training);
+  // After the name form, the keyboard goes back to whatever has autofocus.
+  $('accept').toggleAttribute('autofocus', over);
   panel.showModal();
-  panel.scrollTop = 0;
-  const reveal = () => {
-    panel.classList.remove('later');
-    // Focusing the bottom button scrolls the flight controls offscreen on iOS.
-    if (which === kind) $(help ? 'heading' : 'accept').focus({ preventScroll: true });
-  };
-  if (ranked) requestAnimationFrame(() => requestAnimationFrame(reveal));
-  else reveal();
+  panel.scrollTop = 0; // autofocus scrolls down to the button
+  // Focusing the bottom button scrolls the flight controls offscreen on iOS.
+  $(help ? 'heading' : 'accept').focus({ preventScroll: true });
 }
 function hidePanel() {
   if (panel.open) panel.close();
@@ -447,9 +437,7 @@ $('home').onclick = menu;
 $('accept').onclick = () => (which === 'pause' ? pause() : begin(which === 'over' ? game.practice : -1));
 panel.oncancel = (e) => {
   e.preventDefault();
-  // Escape while choosing a name only leaves the name box.
-  if (document.activeElement.localName === 'score-entry') $('accept').focus({ preventScroll: true });
-  else goBack();
+  goBack();
 };
 $('pulse').onpointerdown = (e) => {
   e.preventDefault();
@@ -557,7 +545,7 @@ document.addEventListener('keydown', (e) => {
     }
     if (key === 'KeyP' && stopped && !e.repeat) pause();
     if (key === 'KeyM' && !e.repeat) setMute(!muted);
-    // Choosing a name or a period leaves nothing focused, or the panel itself. Enter still means another run.
+    // A click on the results leaves the panel itself focused. Enter still means another run.
     if (
       key === 'Enter' &&
       which === 'over' &&
@@ -751,7 +739,7 @@ function render(time) {
       update(step);
       left -= step;
     }
-    if (game?.finished) readyScores();
+    if (game?.finished) sendScore();
     if (mode === 'play' && frame % 3 === 0) syncHud();
   }
   c.drawImage(sky, 0, 0, w, h);

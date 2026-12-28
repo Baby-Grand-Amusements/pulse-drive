@@ -112,6 +112,7 @@
 </main>
 <dialog id="panel" aria-labelledby="heading">
  <button class="square" aria-label="Close" id="close"><svg><use href="#i-close"/></svg></button>
+ <score-panel id="results">
  <div id="card">
  <div class="tag" id="kicker"></div>
  <h2 id="heading" tabindex="-1"></h2>
@@ -179,10 +180,7 @@
   <button class="flat" id="home">Main menu</button>
  </div>
  </div>
- <div id="ranks">
-  <score-entry game="pulse-drive"></score-entry>
-  <score-board game="pulse-drive" board="score" rows="5"></score-board>
- </div>
+ </score-panel>
 </dialog>
 <dialog id="draftPanel" aria-labelledby="draftTitle" aria-describedby="draftTips">
  <header>
@@ -248,6 +246,7 @@
   <button id="applyLook">Use map</button>
  </section>
 </dialog>
+<script id="scorecade">__SCORECADE__</script>
 <script>
 (() => {
 'use strict';
