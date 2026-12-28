@@ -1,7 +1,3 @@
-const keys = new Set(),
-  mouse = { x: 0, y: 0, held: false };
-let leftStick = null,
-  rightStick = null;
 let game,
   player,
   enemies,
@@ -12,12 +8,6 @@ let game,
   ripples,
   popups,
   record = Number(get('best', 0)) || 0;
-function cleanInput() {
-  keys.clear();
-  mouse.held = false;
-  leftStick = null;
-  rightStick = null;
-}
 function freshGame(practice = -1) {
   cleanInput();
   enemies = [];
@@ -74,6 +64,8 @@ function freshGame(practice = -1) {
     immune: 2,
     pulse: 0,
     cool: 0,
+    cyclone: 0,
+    halo: 0,
     rapid: 0,
     spread: 0,
     shield: 0,
@@ -232,27 +224,9 @@ function kill(e) {
     }
   }
   if ((game.kills % 11 === 6 || boss) && pickups.length < 4) {
-    const kind =
-      boss && player.hp < 4 + rank('hull')
-        ? 'repair'
-        : ['spread', 'rapid', 'shield', player.hp < 3 + rank('hull') ? 'repair' : 'spread'][
-            floor(random() * 4)
-          ];
+    const kind = dropKind(boss);
     pickups.push({ x: clamp(e.x, 30 * U, w - 30 * U), y: clamp(e.y, 48 * U, h - 48 * U), kind, t: 9 });
   }
-}
-function collect(p) {
-  if (evolved('jackpot')) {
-    radialFire(player.x, player.y, 12, player.a);
-    game.score += 500 * game.combo;
-    label(p.x, p.y - 58 * U, '+' + 500 * game.combo, gold);
-  }
-  if (p.kind === 'repair') player.hp = min(5 + rank('hull'), player.hp + 1);
-  else player[p.kind] = (p.kind === 'shield' ? 7 : 9) + 2 * rank('haul');
-  sound('item');
-  blast(p.x, p.y, ice, 22);
-  label(player.x, player.y - 30 * U, p.kind === 'repair' ? '+1 LIFE' : p.kind.toUpperCase(), ice, 1.2);
-  ripple(player.x, player.y, 90 * U, ice);
 }
 function hurt() {
   if (player.immune > 0 || player.shield > 0 || player.guard > 0 || game.finished) return;
@@ -319,14 +293,8 @@ function pulseHit(x, y, r, damage) {
 }
 function moveShip(dt) {
   const p = player;
-  for (let k of ['pulse', 'immune', 'fire', 'rapid', 'spread', 'shield', 'cool', 'guard'])
-    p[k] = max(0, p[k] - dt);
-  let dx = Number(keys.has('KeyD')) - Number(keys.has('KeyA')),
-    dy = Number(keys.has('KeyS')) - Number(keys.has('KeyW'));
-  if (leftStick) {
-    dx = leftStick.dx / (40 * U);
-    dy = leftStick.dy / (40 * U);
-  }
+  for (let k of ['pulse', 'immune', 'fire', 'cool', 'guard']) p[k] = max(0, p[k] - dt);
+  const [dx, dy] = moveDirection();
   const craft = fleet[p.id];
   const speed = (craft.speed * U) / max(1, hypot(dx, dy)),
     ease = 1 - exp(-dt * 17);
@@ -337,17 +305,9 @@ function moveShip(dt) {
   const prev = p.tail.at(-1);
   if (!prev || game.t - prev.t > 0.014) p.tail.push({ x: p.x, y: p.y, t: game.t });
   while (p.tail.length > 1 && p.tail[0].t < game.t - 0.33) p.tail.shift();
-  let ax = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft')),
-    ay = Number(keys.has('ArrowDown')) - Number(keys.has('ArrowUp'));
-  if (mouse.held) {
-    ax = mouse.x - p.x;
-    ay = mouse.y - p.y;
-  }
-  if (rightStick) {
-    ax = rightStick.dx;
-    ay = rightStick.dy;
-  }
+  let [ax, ay] = aimDirection(p);
   let firing = !!(ax || ay);
+  p.manual = firing;
   const shotSpeed = craft.velocity * U;
   if (!firing) {
     let target,
@@ -607,6 +567,7 @@ function update(dt) {
   tickNovas();
   tickEcho(dt);
   if (cross) beatUpgrades();
+  tickPowers(dt, cross);
   moveShip(dt);
   moveEnemies(game.slow > 0 ? dt * 0.25 : dt, cross, dt);
   projectiles(dt);
@@ -687,32 +648,18 @@ function drawBattle(t) {
   }
   c.globalAlpha = 1;
   for (let b of shots) {
-    glow(b.x, b.y, (b.reflected ? 23 : 16) * U, b.bonus ? '#7bff9d' : craft.color, 0.58);
+    glow(b.x, b.y, (b.reflected ? 23 : 16) * U, b.tint || (b.bonus ? '#7bff9d' : craft.color), 0.58);
     const ends = [b.x, b.y, b.x - b.vx * 0.024, b.y - b.vy * 0.024];
     path(
       ends,
       null,
-      b.bonus ? '#65ffb1' : b.reflected ? ice : craft.engine,
+      b.tint || (b.bonus ? '#65ffb1' : b.reflected ? ice : craft.engine),
       (b.passed || b.reflected ? 8 : 5) * U
     );
     path(ends, null, '#e0ffff', 2.25 * U);
   }
   c.globalCompositeOperation = 'source-over';
-  for (let a of pickups) {
-    c.save();
-    c.translate(a.x, a.y);
-    glow(0, 0, 46 * U, '#42ffa8', 0.58);
-    const r = U * (14 + 2 * sin(t * 7));
-    circle(0, 0, r, '#072937', '#6affa9', 2 * U);
-    lettering({ repair: '+', rapid: 'R', spread: 'S', shield: '◆' }[a.kind], 0, 1, 18 * U, '#94ffcb');
-    if (a.t < 4) {
-      c.beginPath();
-      c.arc(0, 0, r + 4 * U, -PI / 2, -PI / 2 + (a.t / 4) * TAU);
-      c.strokeStyle = ice;
-      c.stroke();
-    }
-    c.restore();
-  }
+  for (const item of pickups) drawPickup(item, t);
   for (let e of enemies) {
     if (e.kind === 2 && e.cd < 0.45) {
       circle(e.x, e.y, e.r * 1.32, null, gold + '8a', 1.4 * U);
@@ -739,13 +686,12 @@ function drawBattle(t) {
       circle(p.x, p.y, U * (29 + 2 * sin(t * 9)), col + '1e', col, 1.7 * U);
       circle(p.x, p.y, 34 * U, null, col + '75', U);
     }
-    if (mouse.held) {
-      circle(mouse.x, mouse.y, 11 * U, null, ice, 1.6 * U);
-      circle(mouse.x, mouse.y, 2 * U, ice);
-    }
+    drawPowerField(p);
+    drawAim(p, craft.color);
     glow(p.x, p.y, 57 * U, craft.engine, 0.55);
     circle(p.x, p.y, 22 * U, '#040426b8');
-    ship(p.x, p.y, p.a, 23 * U, t, 0.56 + hypot(p.vx, p.vy) / (420 * U), false, p.id);
+    const heading = p.cyclone && !reduce ? p.spin : p.a;
+    ship(p.x, p.y, heading, 23 * U, t, 0.56 + hypot(p.vx, p.vy) / (420 * U), false, p.id);
   }
   for (let l of popups) {
     c.globalAlpha = clamp(l.life * 3.7);
@@ -778,23 +724,17 @@ function drawBattle(t) {
         : game.boss
         ? game.boss.style.cue.toUpperCase()
         : game.wave === 1
-        ? matchMedia('(pointer:coarse)').matches
-          ? 'DRAG LEFT SIDE TO MOVE  •  AUTO-FIRE'
-          : 'WASD TO MOVE  •  AUTO-FIRE'
+        ? flightHint()
         : game.installed || 'MULTIPLIER ×' + game.combo,
       w * 0.5,
       h * 0.32 + 37 * U,
-      16 * U,
+      min(w / 26, max(12, 16 * U)),
       ice
     );
     c.globalAlpha = 1;
   }
-  for (let stick of [leftStick, rightStick]) {
-    if (!stick) continue;
-    const d = min(1, (46 * U) / (hypot(stick.dx, stick.dy) || 1));
-    circle(stick.x, stick.y, 54 * U, '#0b133f80', '#afffff88', 1.5);
-    circle(stick.x + stick.dx * d, stick.y + stick.dy * d, 20 * U, '#82edff91', ice);
-  }
+  if (mouse.active && !game.finished) drawCrosshair();
+  if (touchUI || aimStick) drawAimStick();
 }
 function setText(id, t) {
   if ($(id).textContent !== t) $(id).textContent = t;
@@ -824,11 +764,13 @@ function syncHud() {
   $('skill').classList.toggle('perfect', !player.cool && onDownbeat());
   setText('skillKey', player.cool ? Math.ceil(player.cool) + 's' : 'Shift');
   setText('skillName', player.guard ? 'Guard ' + Math.ceil(player.guard) + 's' : fleet[player.id].skill);
-  setText(
-    'power',
-    ['spread', 'rapid', 'shield']
-      .filter((k) => player[k] > 0)
-      .map((k) => k + ' ' + Math.ceil(player[k]) + 's')
-      .join('   ')
-  );
+  for (const kind of powerKinds) {
+    const timer = $('power-' + kind);
+    timer.hidden = !player[kind];
+    if (!timer.hidden) {
+      setText(timer.id, kind + ' ' + Math.ceil(player[kind]) + 's');
+      const duration = powers[kind].seconds + 2 * rank('haul');
+      timer.style.setProperty('--time', (player[kind] * 100) / duration + '%');
+    }
+  }
 }

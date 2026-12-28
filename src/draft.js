@@ -199,9 +199,15 @@ $('draftPanel').oncancel = (e) => {
   e.preventDefault();
   if (!stopped) pause();
 };
+function focusUpgrade(back) {
+  const buttons = [...$('choices').children];
+  const at = buttons.indexOf(document.activeElement);
+  const count = buttons.length;
+  const next = at < 0 ? (back ? count - 1 : 0) : (at + (back ? -1 : 1) + count) % count;
+  buttons[next].focus();
+}
 function upgradeKeys(e) {
-  const key = e.code,
-    buttons = [...$('choices').children];
+  const key = e.code;
   if (key === 'Tab') return;
   if (key === 'Enter' || key === 'Space' || key === 'NumpadEnter') {
     // A held pulse key must never auto-select a card.
@@ -214,11 +220,7 @@ function upgradeKeys(e) {
   if (key === 'KeyM') setMute(!muted);
   const digit = key.match(/^(?:Digit|Numpad)([1-3])$/);
   if (digit) chooseUpgrade(+digit[1] - 1);
-  if (key.startsWith('Arrow')) {
-    const at = buttons.indexOf(document.activeElement),
-      back = key === 'ArrowLeft' || key === 'ArrowUp';
-    buttons[at < 0 ? (back ? 2 : 0) : (at + (back ? 2 : 1)) % 3].focus();
-  }
+  if (key.startsWith('Arrow')) focusUpgrade(key === 'ArrowLeft' || key === 'ArrowUp');
 }
 function showBuild(over) {
   const active = Object.keys(game.build),
