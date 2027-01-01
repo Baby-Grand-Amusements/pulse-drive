@@ -1,10 +1,10 @@
 # Pulse Drive
 
-**[Play in your browser](https://dills122.github.io/pulse-drive/)** · [Download for offline play](https://github.com/dills122/pulse-drive/releases/latest/download/pulse-drive.html) · [Deployment status](https://github.com/dills122/pulse-drive/actions/workflows/pages.yml)
+**[Play in your browser](https://baby-grand-amusements.github.io/pulse-drive/)** · [Download for offline play](https://github.com/dills122/pulse-drive/releases/latest/download/pulse-drive.html) · [Deployment status](https://github.com/dills122/pulse-drive/actions/workflows/pages.yml)
 
 Pick a ship, try to keep a kill streak alive and build an arsenal two waves at a time. The beat drives enemy reinforcements, your special moves and the lights behind the arena.
 
-[![Vector dodging enemies above the rainbow track](docs/gameplay.png)](https://dills122.github.io/pulse-drive/)
+[![Vector dodging enemies above the rainbow track](docs/gameplay.png)](https://baby-grand-amusements.github.io/pulse-drive/)
 
 ## First flight
 
@@ -54,7 +54,7 @@ Watch the timers on the HUD. Each level of Tractor Beam adds two seconds to both
 
 Every fourth wave brings a boss. The order repeats after wave 16, with more health as you progress. Each fight changes at half health. Watch the four beat lights below the health bar. A lock counts down for two beats before a laser, charge or impact hits.
 
-[![Choose Helix, Vesper, Ramjet or Eclipse for a practice fight](docs/bosses.png)](https://dills122.github.io/pulse-drive/)
+[![Choose Helix, Vesper, Ramjet or Eclipse for a practice fight](docs/bosses.png)](https://baby-grand-amusements.github.io/pulse-drive/)
 
 | First wave | Boss | How to dodge |
 | --- | --- | --- |
